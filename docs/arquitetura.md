@@ -26,6 +26,12 @@ campos: {
 Tipos: `texto`, `textarea`, `numero`, `bool`, `cor`, `opcao` (`opcoes: [[valor, rótulo]]` ou `"@cenas+contagem"`),
 `data`, `hora`, `lista` (`itens: {...}`; vai na URL como JSON).
 
+**Listas por canal:** uma `lista` com `porCanal: true` ganha em cada item o subcampo **Exibir em**
+(projeção e live / só projeção / só live). A `saida.html` passa `?canal=projecao|live` ao motion (`M.canal`) e o core
+remove da lista os itens de outro canal antes do `montar` (`M.noCanal(item)` para usos próprios). Sem `canal`
+(prévia, link direto) aparecem todos; a prévia do painel tem "Prévia como projeção/live". Assim um mesmo projeto
+serve aos dois canais.
+
 Daí saem automaticamente: o objeto de config `C`, a leitura da URL (`?titulo=...`) e o formulário do painel
 (o painel abre cada arquivo com `?schema=1` e recebe os campos por `postMessage`).
 

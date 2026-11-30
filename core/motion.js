@@ -37,6 +37,9 @@
   M.Q = Q;
   M.render = Q.get("render") === "1";
   M.embed = Q.get("embed") === "1";
+  /* canal onde o motion está sendo exibido (a saida.html passa ?canal=projecao|live).
+     Vazio = aberto sozinho, na prévia ou no OBS por link direto: mostra tudo. */
+  M.canal = Q.get("canal") || "";
   if (M.embed) H.classList.add("embed");
   if (Q.get("fundo") === "0") H.classList.add("transparente");
   if (Q.get("painel") === "1") H.classList.add("previa");
@@ -129,6 +132,7 @@
   /* ------------------------------------------------------------------
      CAMPOS / CONFIG
      tipos: texto, textarea, numero, bool, cor, opcao, data, hora, lista
+   lista com porCanal: true → cada item escolhe "Exibir em" (projeção, live ou ambos)
      ------------------------------------------------------------------ */
   M.camposCore = {
     "Avançado": {
@@ -150,12 +154,26 @@
   };
   const clone = v => (v && typeof v === "object") ? JSON.parse(JSON.stringify(v)) : v;
   /** junta campos (core < tema < página) e aplica a URL */
+  /* listas com porCanal: true ganham o subcampo "exibir" (projeção, live ou ambos) e,
+     quando o motion sabe o seu canal (M.canal), os itens de outro canal saem da lista. */
+  const OPCOES_CANAL = [["ambos", "Projeção e live"], ["projecao", "Só projeção"], ["live", "Só live"]];
+  const marcaCanal = grupos => {
+    for (const g in grupos || {}) for (const k in grupos[g]) {
+      const c = grupos[g][k];
+      if (c.tipo === "lista" && c.porCanal && c.itens && !c.itens.exibir)
+        c.itens.exibir = { tipo: "opcao", rotulo: "Exibir em", opcoes: OPCOES_CANAL };
+    }
+  };
+  /** o item de lista vale para este canal? (sem marca ou "ambos" = vale para todos) */
+  M.noCanal = it => !M.canal || !it || !it.exibir || it.exibir === "ambos" || it.exibir === M.canal;
   M.config = function (camposPagina, padroes) {
+    marcaCanal(camposPagina);
     const todos = Object.assign({}, achata(M.camposCore), achata(M.temaAtual && M.temaAtual.campos), achata(camposPagina));
     const C = {};
     for (const k in todos) C[k] = clone(todos[k].padrao);
     for (const k in padroes || {}) if (todos[k]) { C[k] = clone(padroes[k]); todos[k] = Object.assign({}, todos[k], { padrao: padroes[k] }); }
     Q.forEach((v, k) => { if (todos[k]) C[k] = conv(v, todos[k]); });
+    for (const k in todos) if (todos[k].porCanal && Array.isArray(C[k])) C[k] = C[k].filter(M.noCanal);
     M.camposAtivos = todos;
     return C;
   };

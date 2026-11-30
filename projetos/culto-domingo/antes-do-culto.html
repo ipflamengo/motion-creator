@@ -65,7 +65,7 @@ M.tela({
     "Sequência de cenas": {
       transicao: { tipo: "opcao", padrao: "faixa", rotulo: "Transição", opcoes: [["faixa", "faixa da marca"], ["corte", "fade escuro"], ["suave", "direto"]] },
       duracaoTransicao: { tipo: "numero", padrao: 1.2, rotulo: "Duração da transição (s)" },
-      sequencia: { tipo: "lista", rotulo: "Ordem e tempo das cenas",
+      sequencia: { tipo: "lista", rotulo: "Ordem e tempo das cenas", porCanal: true,
         itens: { cena: { tipo: "opcao", opcoes: "@cenas+contagem", rotulo: "Cena" }, segundos: { tipo: "numero", rotulo: "Segundos" } },
         padrao: [
           { cena: "contagem", segundos: 20 },

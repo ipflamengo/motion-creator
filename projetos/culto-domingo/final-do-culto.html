@@ -50,7 +50,7 @@ M.tela({
       segundosPorSlide: { tipo: "numero", padrao: 9, rotulo: "Segundos por slide" },
       transicao: { tipo: "opcao", padrao: "faixa", rotulo: "Transição", opcoes: [["faixa", "faixa da marca"], ["corte", "fade escuro"], ["suave", "suave"]] },
       duracaoTransicao: { tipo: "numero", padrao: 1.2, rotulo: "Duração da transição (s)" },
-      slides: { tipo: "lista", rotulo: "Slides",
+      slides: { tipo: "lista", rotulo: "Slides", porCanal: true,
         itens: { kicker: { tipo: "texto", rotulo: "Chamada" }, titulo: { tipo: "texto", rotulo: "Título" }, texto: { tipo: "textarea", rotulo: "Texto" },
                  versiculo: { tipo: "textarea", rotulo: "Versículo (substitui título/texto)" }, ref: { tipo: "texto", rotulo: "Referência" } },
         padrao: [

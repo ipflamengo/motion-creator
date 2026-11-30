@@ -132,6 +132,9 @@ body.compacto .item-p .bts button{padding:8px 11px;font-size:13px}
     <div class="acoes">
       <button class="p" id="bCopiar">Copiar link</button>
       <button id="bPrevia">Atualizar prévia</button>
+      <select id="pvCanal" title="Itens marcados como só projeção / só live" style="width:auto">
+        <option value="">Prévia: tudo</option><option value="projecao">Prévia como projeção</option><option value="live">Prévia como live</option>
+      </select>
       <button id="bAbrir">Abrir em tela cheia</button>
       <button id="bSalvar">Salvar preset</button>
       <button id="bCarregar">Carregar preset</button>
@@ -311,7 +314,7 @@ function montaForm() {
 function relativo(previa) {
   const q = new URLSearchParams(); const v = V();
   Object.keys(v).sort().forEach(k => { if (v[k] !== "" && v[k] != null) q.set(k, v[k]); });
-  if (previa) q.set("painel", "1");
+  if (previa) { q.set("painel", "1"); if ($("pvCanal").value) q.set("canal", $("pvCanal").value); }
   const s = q.toString();
   return base() + S.tab + (s ? "?" + s : "");
 }
@@ -323,6 +326,7 @@ function escala() { $("fr").style.transform = `scale(${$("pv").clientWidth / 192
 addEventListener("resize", escala); escala();
 $("bCopiar").onclick = () => { $("url").select(); navigator.clipboard ? navigator.clipboard.writeText($("url").value) : document.execCommand("copy"); $("bCopiar").textContent = "Copiado!"; setTimeout(() => $("bCopiar").textContent = "Copiar link", 1400); };
 $("bPrevia").onclick = previa;
+$("pvCanal").onchange = previa;
 $("bAbrir").onclick = () => window.open(gerar(), "_blank");
 $("bLimpar").onclick = () => { if (confirm("Limpar os campos desta tela?")) { S.v[S.tab] = {}; salvar(); montaForm(); } };
 $("bSalvar").onclick = () => {

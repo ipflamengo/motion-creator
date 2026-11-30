@@ -7,6 +7,10 @@
 3. Monte o conteúdo em `montar(C)`. Visual da direita: elemento `.vis` centrado em `--vis-x/--vis-y`.
 4. Registre em `projetos/<projeto>/projeto.js` (lista `cenas`). Ela aparece no painel e nas opções da sequência.
 
+Slides ou sequências que podem variar entre projeção e live: declare a lista com `porCanal: true`
+(ex.: `slides: { tipo: "lista", porCanal: true, itens: {...} }`). Cada item ganha "Exibir em" no painel e o core
+filtra sozinho pelo canal onde o motion está.
+
 ## Novo projeto
 
 1. Copie `modelos/projeto-base` para `projetos/<novo-id>`.

@@ -93,7 +93,8 @@ html.debug #st{display:block}
       if (p && p.then) p.then(entra);
       M.depois(2.5, entra);
     };
-    novo.src = item.url + (espera ? (item.url.indexOf("?") < 0 ? "?" : "&") + "espera=1" : "");
+    // o motion fica sabendo em qual canal está (itens de lista "só projeção"/"só live")
+    novo.src = item.url + (item.url.indexOf("?") < 0 ? "?" : "&") + "canal=" + encodeURIComponent(canal) + (espera ? "&espera=1" : "");
   }
   function tira() {
     troca++; noAr = null;
