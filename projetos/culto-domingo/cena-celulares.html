@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Cena — silencie o celular</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/ipf/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/ipf/marca.js"></script>
+<script src="../../temas/ipf/tema.js"></script>
+<style>
+/* celular no centro visual da arte: treme, ondas de som e risco de "silenciar" */
+.cel{left:calc(var(--vis-x) - 150px);top:calc(var(--vis-y) - 250px);width:300px;height:500px;animation:m-sobe 1s .4s var(--e-entra) both}
+.cel .treme{animation:cel-treme 8s linear infinite}
+.cel .ondas{animation:cel-ondas 8s linear infinite}
+.cel .risco{animation:cel-risco 8s ease-in-out infinite}
+@keyframes cel-treme{0%{transform:translateX(-4px)}3%{transform:translateX(4px)}6%{transform:translateX(-4px)}9%{transform:translateX(4px)}12%{transform:translateX(-4px)}15%{transform:translateX(4px)}18%,100%{transform:none}}
+@keyframes cel-ondas{0%{opacity:0}3%,20%{opacity:1}28%,100%{opacity:0}}
+@keyframes cel-risco{0%,22%{stroke-dashoffset:100}32%,86%{stroke-dashoffset:0}94%,100%{stroke-dashoffset:100}}
+.cel .tela-on{animation:cel-tela 8s linear infinite}
+@keyframes cel-tela{0%,20%{opacity:.35}30%,100%{opacity:0}}
+</style></head><body>
+<div id="stage"><div class="cena revela" id="cena"></div>
+<svg class="vis cel" viewBox="-150 -250 300 500" aria-hidden="true">
+  <g class="treme">
+    <rect x="-70" y="-150" width="140" height="300" rx="26" fill="var(--noite)" stroke="var(--osso)" stroke-width="8"/>
+    <rect class="tela-on" x="-56" y="-118" width="112" height="236" rx="10" fill="var(--broto)"/>
+    <line x1="-18" y1="-128" x2="18" y2="-128" stroke="var(--osso)" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g class="ondas" stroke="var(--broto)" stroke-width="8" fill="none" stroke-linecap="round">
+    <path d="M-100 -50q-22 50 0 100"/><path d="M-132 -78q-34 78 0 156"/><path d="M100 -50q22 50 0 100"/><path d="M132 -78q34 78 0 156"/>
+  </g>
+  <line class="risco" x1="-120" y1="-170" x2="120" y2="170" stroke="var(--trigo)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/>
+</svg></div>
+<script>
+/* ============ EDITE AQUI (ou pelo painel) ============ */
+M.cena({
+  id: "celulares",
+  nome: "Silencie o celular",
+  campos: {
+    "Textos": {
+      kicker: { tipo: "texto", padrao: "Um aviso rápido", rotulo: "Chamada" },
+      titulo: { tipo: "texto", padrao: "Silencie|o celular.", rotulo: "Título", ajuda: "| quebra a linha" },
+      texto: { tipo: "textarea", padrao: "Desligue ou deixe no modo silencioso. Assim todos aproveitam este momento.", rotulo: "Texto" }
+    }
+  },
+/* ==================================================== */
+  montar(C, st) {
+    const b = M.$("cena");
+    b.classList.add("entra");
+    b.append(M.el("p", "k", C.kicker), M.linhas(M.el("h1", "t"), C.titulo));
+    if (C.texto) b.append(M.el("p", "x", C.texto));
+  }
+});
+</script></body></html>

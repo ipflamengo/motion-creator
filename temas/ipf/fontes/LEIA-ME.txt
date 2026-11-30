@@ -1,0 +1,2 @@
+Archivo, Source Sans 3 e Crimson Pro — Google Fonts, licença SIL Open Font License 1.1 (https://openfontlicense.org).
+Arquivos WOFF2 variáveis, subconjunto "latin" (inclui acentos do português).

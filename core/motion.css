@@ -1,0 +1,86 @@
+/* =====================================================================
+   MOTION KIT — core/motion.css
+   Base neutra de todos os motions: palco 1920×1080, estados (embed,
+   transparente, carregando, render), utilitários e keyframes genéricos.
+   Nada aqui é de um evento ou igreja: cores e fontes vêm do tema
+   (temas/<tema>/tema.css), que define os tokens abaixo.
+   ===================================================================== */
+
+:root{
+  /* tokens padrão (o tema sobrescreve) */
+  --fundo:#0b0f14; --texto:#f5f5f5; --destaque:#4fa3ff; --apoio:#1d2733;
+  --f-titulo:system-ui,sans-serif; --f-corpo:system-ui,sans-serif; --f-citacao:Georgia,serif;
+  /* movimento */
+  --vel:1;                                   /* velocidade dos loops de fundo */
+  --e-entra:cubic-bezier(.2,.8,.2,1);        /* entradas: rápido e assenta suave */
+  --e-move:cubic-bezier(.7,0,.25,1);         /* deslocamento de blocos */
+  --e-sai:cubic-bezier(.6,0,.8,.4);          /* saídas */
+  --t-move:1.1s;
+  --stagger:.12s;
+  /* área segura e centro visual (lado direito) */
+  --seg-x:150px; --seg-y:90px;
+  --vis-x:1450px; --vis-y:540px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;
+  background:var(--fundo);color:var(--texto);font-family:var(--f-corpo);
+  transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:50% 50%;
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+
+/* embutido numa tela (iframe) ou sobreposição transparente: sem fundo */
+html.embed,html.embed body,html.embed #stage,
+html.transparente,html.transparente body,html.transparente #stage{background:transparent}
+html.embed .bg,html.transparente .bg,html.embed .so-sozinho{display:none}
+
+/* espera as fontes antes de começar as animações (evita "pulo" de fonte) */
+html.carregando #stage,html.carregando #stage *{animation-play-state:paused!important}
+html.carregando #stage{opacity:0}
+/* ?espera=1: primeiro quadro parado até o programa (OBS/Holyrics) colocar o motion na tela */
+html.esperando #stage,html.esperando #stage *{animation-play-state:paused!important}
+#stage{transition:opacity .4s}
+html.render #stage{transition:none}
+
+/* camadas */
+.bg{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
+.bg>*{position:absolute;pointer-events:none}
+.camada{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
+
+/* bloco posicionável: x, y, escala e opacidade por variáveis (M.poe) */
+.bloco{position:absolute;left:0;top:0;transform-origin:0 0;
+  transform:translate(var(--x,0px),var(--y,0px)) scale(var(--sc,1));
+  transition:transform var(--t-move) var(--e-move),opacity .7s ease}
+
+/* texto em linhas com revelação por máscara (M.linhas) */
+.ln{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.ln>span{display:inline-block}
+.revela .ln>span{animation:m-revela .9s var(--e-entra) both;animation-delay:calc(var(--i,0) * .09s + var(--atraso,0s))}
+/* palavras surgindo uma a uma (M.palavras) */
+.pal>span{display:inline-block;animation:m-sobe .7s var(--e-entra) both;animation-delay:calc(var(--i,0) * var(--ritmo,.09s) + var(--atraso,0s))}
+
+/* entrada escalonada dos filhos de .entra */
+.entra>*{animation:m-sobe .9s var(--e-entra) both}
+.entra>:nth-child(2){animation-delay:calc(var(--stagger)*1)}
+.entra>:nth-child(3){animation-delay:calc(var(--stagger)*2)}
+.entra>:nth-child(4){animation-delay:calc(var(--stagger)*3)}
+.entra>:nth-child(5){animation-delay:calc(var(--stagger)*4)}
+.entra>:nth-child(6){animation-delay:calc(var(--stagger)*5)}
+
+/* saída (a tela mãe pede "sair" antes da transição) */
+.saindo .entra>*,.saindo .vis{animation:m-sai .45s var(--e-sai) both!important}
+
+/* transições entre telas (overlay criado por M.transicao) */
+#m-trans{position:absolute;top:0;right:0;bottom:0;left:0;z-index:50;pointer-events:none}
+#m-trans>*{position:absolute;opacity:0}
+#m-trans .m-corte{top:0;right:0;bottom:0;left:0;background:var(--fundo)}
+
+@keyframes m-sobe{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes m-sai{to{opacity:0;transform:translateY(-24px)}}
+@keyframes m-revela{from{transform:translateY(105%)}to{transform:none}}
+@keyframes m-fade{from{opacity:0}to{opacity:1}}
+@keyframes m-pisca{50%{opacity:.35}}
+@keyframes m-gira{to{transform:rotate(360deg)}}
+
+/* prévia no painel: xadrez atrás de telas transparentes */
+html.transparente.previa body{background:repeating-conic-gradient(#1a1f26 0 25%,#232a33 0 50%) 0 0/40px 40px}

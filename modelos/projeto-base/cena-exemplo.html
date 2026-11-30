@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Cena exemplo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/ipf/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/ipf/marca.js"></script>
+<script src="../../temas/ipf/tema.js"></script>
+<style>
+/* estilos só desta cena; o visual da direita fica centrado em --vis-x/--vis-y */
+.icone{left:calc(var(--vis-x) - 120px);top:calc(var(--vis-y) - 120px);width:240px;height:240px;animation:m-sobe 1s .4s var(--e-entra) both}
+.icone circle{transform-box:fill-box;transform-origin:center;animation:ex-pulsa 3s ease-in-out infinite alternate}
+@keyframes ex-pulsa{to{transform:scale(1.15)}}
+</style></head><body>
+<div id="stage"><div class="cena revela entra" id="cena"></div>
+<svg class="vis icone" viewBox="-120 -120 240 240" aria-hidden="true"><circle r="90" fill="none" stroke="var(--broto)" stroke-width="10"/></svg></div>
+<script>
+/* ============ EDITE AQUI (ou pelo painel) ============
+   O id é o nome do arquivo sem "cena-" e sem ".html": é o prefixo dos
+   parâmetros na tela mãe (ex.: exemplo.titulo=...). */
+M.cena({
+  id: "exemplo",
+  nome: "Cena exemplo",
+  campos: {
+    "Textos": {
+      kicker: { tipo: "texto", padrao: "Chamada curta", rotulo: "Chamada" },
+      titulo: { tipo: "texto", padrao: "Título|em duas linhas", rotulo: "Título", ajuda: "| quebra a linha" },
+      texto: { tipo: "textarea", padrao: "Texto de apoio com no máximo duas linhas.", rotulo: "Texto" }
+    }
+  },
+/* ==================================================== */
+  montar(C) {
+    const b = M.$("cena");
+    b.append(M.el("p", "k", C.kicker), M.linhas(M.el("h1", "t"), C.titulo));
+    if (C.texto) b.append(M.el("p", "x", C.texto));
+  }
+});
+</script></body></html>

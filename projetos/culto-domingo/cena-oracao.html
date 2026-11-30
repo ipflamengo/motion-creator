@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Cena — momento de oração</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/ipf/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/ipf/marca.js"></script>
+<script src="../../temas/ipf/tema.js"></script>
+<style>
+/* ondas concêntricas saindo da folha, como uma respiração calma */
+.ondas{left:calc(var(--vis-x) - 300px);top:calc(var(--vis-y) - 300px);width:600px;height:600px}
+.ondas circle{transform-box:fill-box;transform-origin:center;animation:or-onda 12s linear infinite}
+@keyframes or-onda{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1);opacity:0}}
+.folha{left:calc(var(--vis-x) - 38px);top:calc(var(--vis-y) - 57px);width:76px;height:113px;animation:m-sobe 1s .4s var(--e-entra) both}
+.folha svg{width:100%;height:100%;animation:or-respira 6s ease-in-out infinite alternate}
+@keyframes or-respira{to{transform:scale(1.14)}}
+</style></head><body>
+<div id="stage"><div class="cena revela" id="cena"></div>
+<svg class="vis ondas" viewBox="-300 -300 600 600" aria-hidden="true"><g fill="none" stroke="var(--broto)" stroke-width="4">
+  <circle r="250"/><circle r="250" style="animation-delay:-4s"/><circle r="250" style="animation-delay:-8s"/></g></svg>
+<div class="vis folha" id="folha"></div></div>
+<script>
+/* ============ EDITE AQUI (ou pelo painel) ============ */
+M.cena({
+  id: "oracao",
+  nome: "Momento de oração",
+  campos: {
+    "Textos": {
+      kicker: { tipo: "texto", padrao: "Antes do culto", rotulo: "Chamada" },
+      titulo: { tipo: "texto", padrao: "Momento|de oração.", rotulo: "Título", ajuda: "| quebra a linha" },
+      texto: { tipo: "textarea", padrao: "", rotulo: "Texto (opcional)" },
+      versiculo: { tipo: "textarea", padrao: "Orai sem cessar.", rotulo: "Versículo" },
+      ref: { tipo: "texto", padrao: "1 Tessalonicenses 5.17 · ARA", rotulo: "Referência", ajuda: "livro cap.vers · versão" }
+    }
+  },
+/* ==================================================== */
+  montar(C) {
+    const b = M.$("cena");
+    b.classList.add("entra");
+    M.$("folha").append(M.ipf.folha());
+    b.append(M.el("p", "k", C.kicker), M.linhas(M.el("h1", "t"), C.titulo));
+    if (C.texto) b.append(M.el("p", "x", C.texto));
+    if (C.versiculo) b.append(M.el("blockquote", "v", C.versiculo), M.el("p", "r", C.ref));
+  }
+});
+</script></body></html>

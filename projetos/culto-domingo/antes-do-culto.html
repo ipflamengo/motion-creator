@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Antes do culto — contagem regressiva</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/ipf/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/ipf/marca.js"></script>
+<script src="../../temas/ipf/tema.js"></script>
+<style>
+#bLogo{width:176px;height:212px;z-index:6}
+#bLogo svg{width:100%;height:100%}
+#bConta,#bInfo{z-index:30;width:1000px}
+#bConta .k{transition:opacity .5s,max-height .6s,margin .6s;max-height:70px;overflow:hidden}
+.count{font:700 260px/1 var(--f-titulo);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:4px}
+.count.h{font-size:210px}.count.d{font-size:160px}
+.count .c{color:var(--broto);animation:m-pisca 1s steps(1) infinite;margin:0 .02em}
+.l1{font:600 64px/1.1 var(--f-titulo);color:var(--broto)}
+.l2{font:400 42px/1.4 var(--f-corpo);margin-top:8px;opacity:.9}
+.modo-alt #bConta .k,.modo-fim #bConta .k{opacity:0;max-height:0;margin:0}
+/* reta final: número gigante no centro da arte */
+#reta{position:absolute;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .6s;pointer-events:none}
+.modo-reta #reta{opacity:1}
+#num{font:700 460px/1 var(--f-titulo);font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin-top:20px}
+/* final: logo + mensagem centralizados */
+#bFim{width:1920px;text-align:center;z-index:30}
+#fimTxt{font:700 104px/1.05 var(--f-titulo);letter-spacing:-.02em}
+#fimSub{font:600 44px/1.3 var(--f-corpo);color:var(--broto);margin-top:22px}
+.modo-fim #fimTxt .ln>span{animation:m-revela 1s .5s var(--e-entra) both}
+.modo-fim #fimSub{animation:m-sobe .9s .8s var(--e-entra) both}
+</style></head><body>
+<div id="stage">
+  <div class="bloco" id="bLogo"></div>
+  <div class="bloco" id="bConta"><div class="entra"><p class="k" id="titulo"></p><div class="count" id="count"></div></div></div>
+  <div class="bloco" id="bInfo"><div class="entra" style="--stagger:.18s"><p class="l1" id="l1"></p><p class="l2" id="l2"></p></div></div>
+  <div class="bloco" id="bFim"><h1 id="fimTxt"></h1><p id="fimSub"></p></div>
+  <div id="reta"><div id="num"></div></div>
+  <div class="ipf-prog" id="prog"></div>
+</div>
+<script>
+/* ============================ EDITE AQUI ============================
+   Os "padrao" abaixo são os valores usados quando nada vem pela URL/painel.
+   Tudo também pode ser definido pela URL (ex.: ?hora=19:30&min=5) ou pelo painel.html.
+   Cenas da sequência: arquivos cena-*.html desta pasta. Fundo, cores e efeitos: tema IPF. */
+M.tela({
+  id: "antes-do-culto",
+  nome: "Antes do culto",
+  padroes: { imagem: "assets/fundo-culto.jpg", opacidadeImagem: .3 },
+  campos: {
+    "Contagem": {
+      hora: { tipo: "hora", padrao: "18:00", rotulo: "Horário do culto" },
+      data: { tipo: "data", padrao: "", rotulo: "Dia", ajuda: "vazio = hoje" },
+      min: { tipo: "numero", padrao: null, rotulo: "…ou minutos a partir de agora", ajuda: "para testes; vazio = usa o horário" },
+      titulo: { tipo: "texto", padrao: "O culto começa em", rotulo: "Título da contagem" },
+      contagemFinal: { tipo: "numero", padrao: 10, rotulo: "Reta final em tela cheia (s)", ajuda: "0 = desliga" },
+      anel: { tipo: "opcao", padrao: "segundos", rotulo: "Anel da arte", opcoes: [["segundos", "marca os segundos"], ["total", "progresso total"], ["nao", "desligado"]] },
+      barra: { tipo: "bool", padrao: true, rotulo: "Barra de progresso no rodapé" },
+      mostrarContagem: { tipo: "bool", padrao: true, rotulo: "Mostrar contagem", ajuda: "desligado = só fundo, logo e cenas" }
+    },
+    "Textos": {
+      linha1: { tipo: "texto", padrao: "Domingo · 18h", rotulo: "Linha de destaque" },
+      linha2: { tipo: "texto", padrao: "Rua dos Ingleses, 231", rotulo: "Linha de apoio" },
+      fim: { tipo: "texto", padrao: "Já vamos começar", rotulo: "Mensagem ao zerar", ajuda: "| quebra a linha" },
+      fimSub: { tipo: "texto", padrao: "Seja bem-vindo à casa do Senhor", rotulo: "Subtítulo ao zerar" }
+    },
+    "Sequência de cenas": {
+      transicao: { tipo: "opcao", padrao: "faixa", rotulo: "Transição", opcoes: [["faixa", "faixa da marca"], ["corte", "fade escuro"], ["suave", "direto"]] },
+      duracaoTransicao: { tipo: "numero", padrao: 1.2, rotulo: "Duração da transição (s)" },
+      sequencia: { tipo: "lista", rotulo: "Ordem e tempo das cenas",
+        itens: { cena: { tipo: "opcao", opcoes: "@cenas+contagem", rotulo: "Cena" }, segundos: { tipo: "numero", rotulo: "Segundos" } },
+        padrao: [
+          { cena: "contagem", segundos: 20 },
+          { cena: "cena-celulares.html", segundos: 14 },
+          { cena: "contagem", segundos: 20 },
+          { cena: "cena-oracao.html", segundos: 18 },
+          { cena: "contagem", segundos: 20 },
+          { cena: "cena-versiculo.html", segundos: 16 },
+          { cena: "contagem", segundos: 20 },
+          { cena: "cena-aviso.html", segundos: 14 }
+        ] }
+    }
+  },
+/* =================================================================== */
+  montar(C) {
+    const $ = M.$, st = $("stage"), F = M.fundo || {};
+    const logo = M.ipf.logo("cresce"); $("bLogo").append(logo);
+    $("titulo").textContent = C.titulo;
+    $("l1").textContent = C.linha1; $("l2").textContent = C.linha2;
+    if (!C.linha1) $("l1").style.display = "none";
+    if (!C.linha2) $("l2").style.display = "none";
+    M.linhas($("fimTxt"), C.fim); $("fimSub").textContent = C.fimSub;
+    if (!C.barra || !C.mostrarContagem) $("prog").style.display = "none";
+    if (C.anel !== "nao" && F.progresso) F.progresso.setAttribute("opacity", 1);
+
+    /* posições [x, y, escala, opacidade] de cada bloco em cada modo */
+    const LW = 176, cx = (w, s) => Math.round(960 - w * s / 2);
+    const MODOS = {
+      normal: { logo: [150, 110, 1, 1], conta: [150, 400, 1, 1], info: [150, 770, 1, 1], fim: [0, 700, 1, 0], arte: [0, 0, 1, 0] },
+      alt:    { logo: [150, 56, .5, 1], conta: [150, 905, .34, 1], info: [150, 810, 1, 0], fim: [0, 700, 1, 0], arte: [70, 30, 1.12, 90] },
+      reta:   { logo: [cx(LW, .5), 56, .5, 0], conta: [150, 400, 1, 0], info: [150, 810, 1, 0], fim: [0, 700, 1, 0], arte: [-490, 0, .9, 0] },
+      fim:    { logo: [cx(LW, 1.3), 190, 1.3, 1], conta: [150, 400, 1, 0], info: [150, 810, 1, 0], fim: [0, 520, 1, 1], arte: [-490, 0, 1.25, 45] }
+    };
+    if (!C.mostrarContagem) { MODOS.normal.conta[3] = 0; MODOS.alt.conta[3] = 0; MODOS.normal.info = [150, 420, 1, 1]; MODOS.normal.logo = [150, 150, 1, 1]; }
+    const BL = { logo: $("bLogo"), conta: $("bConta"), info: $("bInfo"), fim: $("bFim") };
+    let modo = "";
+    function poe(m) {
+      modo = m; const P = MODOS[m];
+      for (const k in BL) M.poe(BL[k], P[k]);
+      if (F.arte) { const [x, y, s, r] = P.arte; F.arte.style.cssText += `;--ax:${x}px;--ay:${y}px;--as:${s};--ar:${r}deg`; F.arte.style.opacity = m === "fim" ? .55 : 1; }
+      st.className = "modo-" + m;
+    }
+
+    /* alvo da contagem */
+    let alvo;
+    if (C.min != null && C.min !== "" && !isNaN(C.min)) alvo = M.agora() + C.min * 60000;
+    else {
+      const [h, mi] = String(C.hora).split(":").map(Number);
+      const d = C.data ? new Date(C.data + "T00:00:00") : new Date(M.agora());
+      d.setHours(h || 0, mi || 0, 0, 0); alvo = d.getTime();
+    }
+    const total = Math.max(1, alvo - M.agora()), p2 = n => String(n).padStart(2, "0");
+
+    /* sequência de cenas */
+    const seq = M.sequencia({
+      itens: C.mostrarContagem || C.sequencia.some(i => i.cena !== "contagem") ? C.sequencia : [],
+      local: "contagem", transicao: C.transicao, duracao: C.duracaoTransicao, z: 10,
+      aoMudar(local) { if (!local && modo !== "alt") poe("alt"); },
+      aoTrocar(local) { if (local && !reta && !acabou) poe("normal"); }
+    });
+    M.teclas["ArrowRight"] = () => seq.proxima();
+    M.teclas[" "] = () => seq.pausa();
+
+    let reta = false, acabou = false, ultimo = -1;
+    function pop() {
+      M.anima($("num"), [{ transform: "scale(1.35)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)" });
+    }
+    function entraReta() { reta = true; seq.parar(); poe("reta"); }
+    function termina(animar) {
+      acabou = true; seq.parar();
+      if (F.progresso) F.progresso.setAttribute("opacity", 0);
+      const final = () => { poe("fim"); logo.classList.remove("cresce"); void logo.offsetWidth; logo.classList.add("cresce"); };
+      animar ? M.transicao(C.transicao === "suave" ? "corte" : C.transicao, C.duracaoTransicao, final) : final();
+    }
+    function tick() {
+      if (acabou) return;
+      const ms = Math.max(0, alvo - M.agora()), s = Math.ceil(ms / 1000);
+      $("prog").style.width = (100 * (1 - ms / total)) + "%";
+      if (s === 0) { $("prog").style.width = "100%"; termina(modo !== ""); return; }
+      if (C.contagemFinal > 0 && s <= C.contagemFinal) {
+        if (!reta) entraReta();
+        if (s !== ultimo) { ultimo = s; $("num").textContent = s; pop(); if (F.progresso) F.progresso.style.strokeDashoffset = 100 * (s - 1) / C.contagemFinal; }
+        return;
+      }
+      if (F.progresso && C.anel === "segundos") F.progresso.style.strokeDashoffset = 100 - (60 - (s % 60 || 60)) / 60 * 100;
+      if (F.progresso && C.anel === "total") F.progresso.style.strokeDashoffset = 100 * ms / total;
+      const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+      const t = d ? `${d}d ${p2(h)}:${p2(m)}:${p2(s % 60)}` : h ? `${h}:${p2(m)}:${p2(s % 60)}` : `${p2(m)}:${p2(s % 60)}`;
+      const c = $("count"); c.className = "count" + (d ? " d" : h ? " h" : "");
+      const html = t.replace(/:/g, '<span class="c">:</span>');
+      if (c.innerHTML !== html) c.innerHTML = html;
+    }
+
+    poe("normal");
+    return {
+      iniciar() {
+        if (C.mostrarContagem && alvo <= M.agora()) { termina(false); return; }
+        if (C.mostrarContagem) { tick(); M.cada(.2, tick); }
+        if (!reta) seq.iniciar();
+      }
+    };
+  }
+});
+</script></body></html>

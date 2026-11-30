@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Saída — Motion Kit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="core/motion.js"></script>
+<style>
+/* Saída de um canal do controle central. Carregue esta página UMA vez:
+     Holyrics (item URL):        http://localhost:8080/saida.html?canal=projecao&fundo=preto
+     OBS (fonte de navegador):   http://localhost:8080/saida.html?canal=live
+   O painel decide o que entra no ar; aqui só exibimos, com transição.
+   Parâmetros: canal (projecao | live), fundo (transparente | preto), debug=1 (mostra a conexão). */
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+html.preto,html.preto body{background:#000}
+#palco{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;transform-origin:50% 50%}
+#palco iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;background:transparent;opacity:0;transition:opacity .5s ease}
+#palco iframe.no-ar{opacity:1;z-index:2}
+#st{position:fixed;left:12px;top:12px;z-index:9;font:600 14px/1 system-ui,Arial,sans-serif;color:#fff;background:rgba(0,0,0,.65);padding:8px 12px;border-radius:999px;display:none}
+#st i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5534b;margin-right:7px;vertical-align:0}
+#st.ok i{background:#5FBF63}
+html.debug #st{display:block}
+#aviso{position:fixed;left:0;right:0;top:40%;text-align:center;font:600 28px/1.4 system-ui,Arial,sans-serif;color:#f0b35a;display:none}
+</style></head><body>
+<div id="palco"></div>
+<div id="st"><i></i><span id="stTxt">conectando…</span></div>
+<p id="aviso"></p>
+<script>
+(function () {
+  "use strict";
+  var H = document.documentElement, Q = M.Q;
+  var canal = Q.get("canal") || "projecao";
+  if (Q.get("fundo") === "preto") H.className += " preto";
+  if (Q.get("debug") === "1") H.className += " debug";
+  H.classList.remove("carregando");
+
+  var palco = document.getElementById("palco");
+  function encaixa() { palco.style.transform = "translate(-50%,-50%) scale(" + Math.min(innerWidth / 1920, innerHeight / 1080) + ")"; }
+  addEventListener("resize", encaixa); encaixa();
+
+  if (location.protocol === "file:") {
+    var av = document.getElementById("aviso");
+    av.textContent = "Abra pelo servidor: dois cliques em iniciar-servidor.bat e use http://localhost:8080/saida.html?canal=" + canal;
+    av.style.display = "block"; return;
+  }
+
+  /* dois iframes: o novo motion carrega por baixo e entra com fade sobre o anterior */
+  var fr = [0, 1].map(function () {
+    var f = document.createElement("iframe"); f.title = "motion"; f.setAttribute("allowtransparency", "true");
+    palco.appendChild(f); return f;
+  });
+  var ativo = -1, troca = 0, noAr = null, ultimoRelato = "";
+  /* com OBS integrado o motion carrega com ?espera=1 (primeiro quadro parado) e só recebe
+     "iniciar" quando o servidor confirma que o OBS já o colocou no programa (exibindo) */
+  var esperaId = null, iniciadoId = null, exibindo = null;
+  function confereInicio() {
+    if (ativo < 0 || noAr === null || noAr !== esperaId || iniciadoId === noAr || exibindo !== noAr) return;
+    iniciadoId = noAr; postar(fr[ativo], { motion: "iniciar" });
+  }
+
+  /* informa ao servidor o que o motion no ar aceita (próxima, pausa) e se está pausado,
+     para o painel mostrar os botões no estado certo */
+  function relata() {
+    if (ativo < 0 || noAr === null) return;
+    var e = null;
+    try { var Mi = fr[ativo].contentWindow.M; e = Mi && Mi.estado ? Mi.estado() : null; } catch (err) {}
+    var r = { canal: canal, id: noAr, proxima: !!(e && e.proxima), pausa: !!(e && e.pausa), pausado: !!(e && e.pausado) };
+    var txt = JSON.stringify(r);
+    if (txt === ultimoRelato) return;
+    ultimoRelato = txt;
+    var x = new XMLHttpRequest();
+    x.open("POST", "api/relato", true); x.setRequestHeader("Content-Type", "application/json");
+    x.onerror = function () { ultimoRelato = ""; };
+    x.send(txt);
+  }
+  M.cada(1, relata);   // pega também mudanças feitas direto no motion (atalhos, fim da contagem)
+
+  function postar(f, msg) { try { f.contentWindow.postMessage(msg, "*"); } catch (e) {} }
+  function apaga(f) { M.depois(.6, function () { if (fr.indexOf(f) !== ativo) f.src = "about:blank"; }); }
+
+  function mostra(item, espera) {
+    esperaId = espera ? item.id : null;
+    var minha = ++troca, i = ativo === 0 ? 1 : 0, novo = fr[i], velho = ativo >= 0 ? fr[ativo] : null;
+    novo.className = ""; novo.style.zIndex = 3;
+    var entrou = false;
+    function entra() {
+      if (entrou || minha !== troca) return; entrou = true;
+      if (velho) { postar(velho, { motion: "sair" }); velho.className = ""; velho.style.zIndex = 1; apaga(velho); }
+      novo.className = "no-ar"; novo.style.zIndex = 3; ativo = i; noAr = item.id; ultimoRelato = "";
+      relata(); confereInicio();
+    }
+    novo.onload = function () {
+      if (novo.src === "about:blank" || minha !== troca) return;
+      // espera o motion ficar pronto (fontes carregadas), com limite
+      var p = null; try { p = novo.contentWindow.M && novo.contentWindow.M.pronto; } catch (e) {}
+      if (p && p.then) p.then(entra);
+      M.depois(2.5, entra);
+    };
+    novo.src = item.url + (espera ? (item.url.indexOf("?") < 0 ? "?" : "&") + "espera=1" : "");
+  }
+  function tira() {
+    troca++; noAr = null;
+    if (ativo < 0) return;
+    var f = fr[ativo]; ativo = -1;
+    postar(f, { motion: "sair" });
+    M.depois(.4, function () { f.className = ""; apaga(f); });
+  }
+
+  /* estado vindo do servidor */
+  var atualId = null, cmdVisto = null, versao = 0;
+  function aplica(est) {
+    var k = est.canais && est.canais[canal];
+    if (!k) { status(false, "canal desconhecido: " + canal); return; }
+    if (cmdVisto === null) cmdVisto = k.comando ? k.comando.id : 0;        // ao abrir, não repete comando antigo
+    else if (k.comando && k.comando.id > cmdVisto) { cmdVisto = k.comando.id; if (ativo >= 0) { postar(fr[ativo], { motion: "comando", acao: k.comando.acao }); M.depois(.15, relata); } }
+    var id = k.atual ? k.atual.id : null;
+    exibindo = k.exibindo;
+    if (id !== atualId) { atualId = id; if (k.atual) mostra(k.atual, k.exibindo !== id && !!(k.integracao && k.integracao.conectado)); else tira(); }
+    else if (k.atual && !k.motion) { ultimoRelato = ""; relata(); }   // servidor reiniciou ou perdeu o relato
+    confereInicio();
+    status(true, k.nome + (k.atual ? " · " + k.atual.nome + (k.exibindo === id ? "" : " (aguardando o programa)") : " · vazio"));
+  }
+
+  var stEl = document.getElementById("st"), stTxt = document.getElementById("stTxt");
+  function status(ok, txt) { stEl.className = ok ? "ok" : ""; stTxt.textContent = txt; }
+
+  /* long-polling: o servidor segura a resposta até algo mudar (funciona em navegador antigo) */
+  function busca() {
+    var x = new XMLHttpRequest();
+    x.open("GET", "api/estado?desde=" + versao + "&saida=" + encodeURIComponent(canal), true);
+    x.timeout = 35000;
+    x.onload = function () {
+      if (x.status === 200) {
+        try { var est = JSON.parse(x.responseText); versao = est.versao; aplica(est); } catch (e) { status(false, "resposta inválida"); }
+        busca();
+      } else falhou();
+    };
+    x.onerror = falhou; x.ontimeout = falhou;
+    x.send();
+  }
+  function falhou() { status(false, "sem conexão com o servidor; tentando de novo…"); M.depois(2, busca); }
+  busca();
+})();
+</script></body></html>

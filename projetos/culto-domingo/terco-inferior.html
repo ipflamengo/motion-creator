@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="transparente"><head><meta charset="utf-8"><title>Terço inferior — nome na câmera</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/ipf/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/ipf/marca.js"></script>
+<script src="../../temas/ipf/tema.js"></script>
+<script>if (/^(1|true)$/.test(new URLSearchParams(location.search).get("mostrarFundo") || "")) document.documentElement.classList.remove("transparente");</script>
+<style>
+/* sobreposição transparente para o OBS: nome de quem prega/canta sobre a câmera */
+.lt3{position:absolute;z-index:5;left:var(--lx,150px);top:var(--ly,800px);display:flex;align-items:stretch;opacity:0}
+.lt3.dir{left:auto;right:var(--lx,150px);flex-direction:row-reverse;text-align:right}
+.lt3 .marca{flex:none;width:118px;background:var(--noite);display:flex;align-items:center;justify-content:center;transform-origin:0 50%}
+.lt3 .marca svg{width:64px;height:77px}
+.lt3 .placa{position:relative;padding:26px 56px 28px 40px;background:rgba(1,42,69,.94);transform-origin:0 50%;overflow:hidden}
+.lt3.dir .placa{padding:26px 40px 28px 56px;transform-origin:100% 50%}
+.lt3 .placa:after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,var(--azul) 66.66%,var(--broto) 66.66%)}
+.n1{font:700 66px/1.05 var(--f-titulo);letter-spacing:-.01em;white-space:nowrap}
+.n2{font:600 32px/1.3 var(--f-corpo);color:var(--broto);margin-top:8px;white-space:nowrap}
+.lt3.on{opacity:1}
+.lt3.on .marca{animation:lt-abre .7s var(--e-move) both}
+.lt3.on .placa{animation:lt-abre .8s .15s var(--e-move) both}
+.lt3.on .n1 .ln>span{animation:m-revela .8s .45s var(--e-entra) both}
+.lt3.on .n2{animation:m-sobe .7s .65s var(--e-entra) both}
+.lt3.on .marca svg{animation:m-fade .6s .5s both}
+.lt3.sai{opacity:0;transform:translateY(24px);transition:opacity .5s,transform .5s var(--e-sai)}
+@keyframes lt-abre{from{transform:scaleX(0)}to{transform:none}}
+</style></head><body>
+<div id="stage"><div class="lt3" id="lt3"><div class="marca" id="marca"></div><div class="placa"><p class="n1" id="n1"></p><p class="n2" id="n2"></p></div></div></div>
+<script>
+/* ============ EDITE AQUI (ou pelo painel) ============ */
+M.tela({
+  id: "terco-inferior",
+  nome: "Terço inferior (nome na câmera)",
+  campos: {
+    "Textos": {
+      linha1: { tipo: "texto", padrao: "Rev. Nome do Pregador", rotulo: "Nome" },
+      linha2: { tipo: "texto", padrao: "Pregação · Igreja Presbiteriana no Flamengo", rotulo: "Função / descrição" }
+    },
+    "Posição e tempo": {
+      lado: { tipo: "opcao", padrao: "esquerda", rotulo: "Lado", opcoes: [["esquerda", "esquerda"], ["direita", "direita"]] },
+      x: { tipo: "numero", padrao: 150, rotulo: "Distância da lateral (px)" },
+      y: { tipo: "numero", padrao: 820, rotulo: "Distância do topo (px)" },
+      segundos: { tipo: "numero", padrao: 10, rotulo: "Tempo na tela (s)" },
+      repetir: { tipo: "numero", padrao: 0, rotulo: "Reaparecer a cada (s)", ajuda: "0 = uma vez · -1 = fica fixo" },
+      mostrarFundo: { tipo: "bool", padrao: false, rotulo: "Mostrar fundo (só para testar)" }
+    }
+  },
+/* ==================================================== */
+  montar(C) {
+    const $ = M.$, b = $("lt3");
+    $("marca").append(M.ipf.logo());
+    M.linhas($("n1"), C.linha1); $("n2").textContent = C.linha2; if (!C.linha2) $("n2").style.display = "none";
+    if (C.lado === "direita") b.classList.add("dir");
+    b.style.setProperty("--lx", C.x + "px"); b.style.setProperty("--ly", C.y + "px");
+    function mostra() {
+      b.classList.remove("sai", "on"); void b.offsetWidth; b.classList.add("on");
+      if (C.repetir >= 0) M.depois(C.segundos, () => b.classList.add("sai"));
+    }
+    return { iniciar() { mostra(); if (C.repetir > 0) M.cada(Math.max(C.repetir, C.segundos + 2), mostra); } };
+  }
+});
+</script></body></html>

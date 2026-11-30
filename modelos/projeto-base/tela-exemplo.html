@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Tela exemplo — sequência de cenas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/ipf/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/ipf/marca.js"></script>
+<script src="../../temas/ipf/tema.js"></script>
+<style>
+#bLogo{width:176px;height:212px;z-index:6}#bLogo svg{width:100%;height:100%}
+#bTexto{z-index:30;width:1000px}
+</style></head><body>
+<div id="stage">
+  <div class="bloco" id="bLogo"></div>
+  <div class="bloco" id="bTexto"><div class="entra revela"><p class="k" id="k"></p><h1 class="t" id="t"></h1></div></div>
+</div>
+<script>
+/* ============ EDITE AQUI (ou pelo painel) ============ */
+M.tela({
+  id: "tela-exemplo",
+  nome: "Tela exemplo",
+  campos: {
+    "Textos": {
+      kicker: { tipo: "texto", padrao: "Bem-vindo", rotulo: "Chamada" },
+      titulo: { tipo: "texto", padrao: "Tela|principal", rotulo: "Título" }
+    },
+    "Sequência de cenas": {
+      transicao: { tipo: "opcao", padrao: "faixa", rotulo: "Transição", opcoes: [["faixa", "faixa da marca"], ["corte", "fade escuro"], ["suave", "direto"]] },
+      duracaoTransicao: { tipo: "numero", padrao: 1.2, rotulo: "Duração da transição (s)" },
+      sequencia: { tipo: "lista", rotulo: "Ordem e tempo das cenas",
+        itens: { cena: { tipo: "opcao", opcoes: "@cenas+local", rotulo: "Cena" }, segundos: { tipo: "numero", rotulo: "Segundos" } },
+        padrao: [{ cena: "local", segundos: 10 }, { cena: "cena-exemplo.html", segundos: 10 }] }
+    }
+  },
+/* ==================================================== */
+  montar(C) {
+    const $ = M.$, st = $("stage");
+    $("bLogo").append(M.ipf.logo("cresce"));
+    $("k").textContent = C.kicker; M.linhas($("t"), C.titulo);
+    // modos de layout: [x, y, escala, opacidade] por bloco
+    const MODOS = { normal: { logo: [150, 110, 1, 1], texto: [150, 420, 1, 1] }, cena: { logo: [150, 56, .5, 1], texto: [150, 420, 1, 0] } };
+    const poe = m => { M.poe($("bLogo"), MODOS[m].logo); M.poe($("bTexto"), MODOS[m].texto); };
+    poe("normal");
+    const seq = M.sequencia({ itens: C.sequencia, local: "local", transicao: C.transicao, duracao: C.duracaoTransicao,
+      aoMudar(local) { if (!local) poe("cena"); }, aoTrocar(local) { if (local) poe("normal"); } });
+    M.teclas["ArrowRight"] = () => seq.proxima();
+    M.teclas[" "] = () => seq.pausa();
+    return { iniciar() { seq.iniciar(); } };
+  }
+});
+</script></body></html>

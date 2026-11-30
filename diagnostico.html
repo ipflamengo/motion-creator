@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Diagnóstico do navegador — Motion Kit</title>
+<style>
+body{margin:0;background:#012A45;color:#F6F6F4;font:22px/1.5 Arial,sans-serif;padding:40px}
+h1{font-size:40px;margin:0 0 10px}#ua{font:16px monospace;color:#9fc3dc;margin-bottom:20px;word-break:break-all}
+li{list-style:none;margin:4px 0}.ok:before{content:"✔ ";color:#5FBF63}.no:before{content:"✘ ";color:#ff6b6b}.no{color:#ffb3b3}
+iframe{width:480px;height:270px;border:2px solid #5FBF63;margin-top:16px;background:#000}
+</style></head><body>
+<h1>Diagnóstico do navegador</h1>
+<p>Abra esta página no lugar onde o motion não funciona (ex.: item URL do Holyrics) e tire uma foto da tela.</p>
+<div id="ua"></div><ul id="r"><li class="no" id="js">JavaScript não rodou</li></ul>
+<iframe id="fr" title="teste"></iframe>
+<script>
+var r = document.getElementById("r"), js = document.getElementById("js"); js.parentNode.removeChild(js);
+document.getElementById("ua").textContent = navigator.userAgent + "  ·  tela " + innerWidth + "×" + innerHeight + "  ·  " + location.protocol;
+function t(nome, fn) { var ok = false; try { ok = !!fn(); } catch (e) { ok = false; } var li = document.createElement("li"); li.className = ok ? "ok" : "no"; li.textContent = nome; r.appendChild(li); }
+t("JS moderno: arrow / let / const / template", function () { return new Function("const a = (x) => `${x}`; let b = a(1); return b === '1'")(); });
+t("JS 2020: ?? e ?.", function () { return new Function("var o = {}; return (o.a ?? 1) === 1 && o?.b === undefined")(); });
+t("URLSearchParams", function () { return typeof URLSearchParams !== "undefined"; });
+t("Promise", function () { return typeof Promise !== "undefined"; });
+t("Web Animations (el.animate)", function () { return !!document.body.animate; });
+t("document.fonts", function () { return !!document.fonts; });
+t("CSS variáveis + calc", function () { return window.CSS && CSS.supports("width", "calc(var(--a, 1px) * 2)"); });
+t("CSS inset", function () { return window.CSS && CSS.supports("inset", "0"); });
+t("CSS flex gap", function () { return window.CSS && CSS.supports("gap", "1px"); });
+t("CSS transform-box", function () { return window.CSS && CSS.supports("transform-box", "fill-box"); });
+
+try { var ff = new FontFace("Teste", "url(temas/ipf/fontes/Archivo.woff2)"); ff.load().then(function () { mark("Fonte WOFF2 carregou", true); }, function () { mark("Fonte WOFF2 carregou", false); }); } catch (e) { mark("Fonte WOFF2 carregou (FontFace indisponível)", false); }
+function mark(n, ok) { var li = document.createElement("li"); li.className = ok ? "ok" : "no"; li.textContent = n; r.appendChild(li); }
+var fr = document.getElementById("fr"), carregou = false;
+fr.onload = function () { carregou = true; mark("iframe com arquivo local (cenas) carregou", true); };
+fr.src = "projetos/culto-domingo/cena-celulares.html?embed=0";
+setTimeout(function () { if (!carregou) mark("iframe com arquivo local (cenas) carregou", false); }, 4000);
+</script></body></html>

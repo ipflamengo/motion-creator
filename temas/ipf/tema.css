@@ -1,0 +1,107 @@
+/* =====================================================================
+   TEMA IPF — Igreja Presbiteriana no Flamengo
+   Tokens, tipografia, fundo assinatura e componentes de texto.
+   Mude as cores aqui e todos os motions que usam o tema acompanham.
+   ===================================================================== */
+
+@font-face{font-family:'Archivo';font-weight:400 800;font-display:block;src:url(fontes/Archivo.woff2) format('woff2')}
+@font-face{font-family:'Source Sans 3';font-weight:400 700;font-display:block;src:url(fontes/SourceSans3.woff2) format('woff2')}
+@font-face{font-family:'Crimson Pro';font-weight:400 600;font-display:block;src:url(fontes/CrimsonPro.woff2) format('woff2')}
+@font-face{font-family:'Crimson Pro';font-style:italic;font-weight:400;font-display:block;src:url(fontes/CrimsonPro-Italic.woff2) format('woff2')}
+
+:root{
+  /* paleta da marca */
+  --noite:#012A45;      /* Azul Noite — fundo */
+  --noite-2:#001A2C;    /* sombra do fundo */
+  --azul:#01426A;       /* Azul IPF — formas */
+  --broto:#5FBF63;      /* Verde Broto — destaque */
+  --osso:#F6F6F4;       /* Branco Osso — texto */
+  --trigo:#D9A441;      /* Trigo — acento raro (alertas, aspas) */
+
+  /* mapeamento para os tokens do core */
+  --fundo:var(--noite); --texto:var(--osso); --destaque:var(--broto); --apoio:var(--azul);
+  --f-titulo:'Archivo','Arial Narrow',Arial,sans-serif;
+  --f-corpo:'Source Sans 3','Source Sans Pro',Arial,sans-serif;
+  --f-citacao:'Crimson Pro',Georgia,serif;
+}
+
+/* ------------------------------ FUNDO ------------------------------ */
+.bg-base,.bg-foto,.bg-veu,.bg-pontos,.bg-vinheta,.bg-part{top:0;right:0;bottom:0;left:0}
+.bg-base{background:
+  radial-gradient(900px 700px at 12% 18%,rgba(1,66,106,.55),transparent 70%),
+  radial-gradient(800px 640px at 92% 100%,rgba(95,191,99,.07),transparent 70%),
+  linear-gradient(180deg,var(--noite),var(--noite-2))}
+.bg-foto{background-size:cover;background-position:var(--foto-pos,center);opacity:var(--foto-op,.35);filter:blur(var(--foto-blur,0px)) saturate(.85);
+  transform:scale(1.04);animation:ipf-kb calc(30s/var(--vel)) ease-in-out infinite alternate}
+@keyframes ipf-kb{to{transform:scale(1.12) translate(-1%,-.8%)}}
+.bg-veu{background:linear-gradient(90deg,rgba(1,42,69,.92) 0%,rgba(1,42,69,.78) 45%,rgba(1,42,69,.5) 100%)}
+.bg-pontos{background-image:radial-gradient(circle,var(--azul) 2.6px,transparent 3.2px);background-size:60px 60px;opacity:calc(.9*var(--int,1));
+  -webkit-mask-image:linear-gradient(90deg,transparent 25%,#000 80%);mask-image:linear-gradient(90deg,transparent 25%,#000 80%);
+  animation:ipf-pontos calc(20s/var(--vel)) linear infinite}
+@keyframes ipf-pontos{to{background-position:60px 60px}}
+.bg-luz{top:0;bottom:0;left:-600px;width:520px;background:linear-gradient(90deg,transparent,rgba(1,66,106,.5),transparent);transform:skewX(-20deg);
+  animation:ipf-luz calc(16s/var(--vel)) ease-in-out infinite}
+@keyframes ipf-luz{0%{left:-600px}70%,100%{left:2100px}}
+.bg-marca{right:-150px;bottom:-230px;width:auto;height:1000px;opacity:calc(.06*var(--int,1));animation:ipf-marca calc(14s/var(--vel)) ease-in-out infinite alternate}
+@keyframes ipf-marca{to{transform:translate(-30px,-40px) rotate(-3deg)}}
+.bg-vinheta{background:radial-gradient(ellipse 80% 75% at 50% 50%,transparent 55%,rgba(0,10,18,.55) 100%)}
+
+/* partículas (quadrados subindo, em profundidade) */
+.bg-part i{position:absolute;bottom:-60px;animation:ipf-sobe linear infinite;will-change:transform}
+@keyframes ipf-sobe{to{transform:translateY(-1260px) rotate(180deg)}}
+/* traços deslizando + "plus" piscando */
+.ipf-barra{position:absolute;animation:ipf-desliza linear infinite}
+@keyframes ipf-desliza{from{transform:translateX(-700px)}to{transform:translateX(2100px)}}
+.ipf-barra.v{animation-name:ipf-desce}
+@keyframes ipf-desce{from{transform:translateY(-400px)}to{transform:translateY(1300px)}}
+.ipf-plus{position:absolute;width:32px;height:32px;animation:ipf-plus calc(6s/var(--vel)) ease-in-out infinite}
+.ipf-plus:before,.ipf-plus:after{content:"";position:absolute;background:var(--broto);border-radius:1px}
+.ipf-plus:before{left:12px;width:8px;height:32px}.ipf-plus:after{top:12px;height:8px;width:32px}
+@keyframes ipf-plus{0%,100%{transform:scale(0) rotate(0)}50%{transform:scale(1) rotate(90deg)}}
+
+/* arte geométrica assinatura (centro em --vis-x/--vis-y) */
+.ipf-arte{position:absolute;left:calc(var(--vis-x) - 450px);top:calc(var(--vis-y) - 450px);width:900px;height:900px;
+  transform:translate(var(--ax,0px),var(--ay,0px)) scale(var(--as,1)) rotate(var(--ar,0deg));transition:transform 1.6s var(--e-move),opacity .8s}
+.ipf-arte *{transform-box:fill-box;transform-origin:center}
+.ipf-arte .q1{animation:ipf-q calc(16s/var(--vel)) linear infinite}
+.ipf-arte .q2{animation:ipf-q calc(16s/var(--vel)) linear infinite reverse}
+@keyframes ipf-q{to{transform:rotate(90deg)}}
+.ipf-arte .orbita{animation:m-gira calc(16s/var(--vel)) linear infinite}
+.ipf-arte .anel{animation:ipf-anel calc(14s/var(--vel)) linear infinite}
+@keyframes ipf-anel{to{stroke-dashoffset:-280}}
+.ipf-arte .nucleo{animation:ipf-pulsa calc(6s/var(--vel)) ease-in-out infinite alternate}
+@keyframes ipf-pulsa{to{transform:scale(1.15)}}
+.ipf-arte .flut{animation:ipf-flut calc(6s/var(--vel)) ease-in-out infinite alternate}
+.ipf-arte .flut.b{animation-delay:-2s}.ipf-arte .flut.c{animation-delay:-4s}
+@keyframes ipf-flut{to{transform:translateY(34px)}}
+.ipf-arte .progresso{transition:stroke-dashoffset 1s linear;transform:rotate(-90deg)}
+
+/* faixa da marca no rodapé (2/3 azul · 1/3 broto) */
+.ipf-faixa{position:absolute;left:0;right:0;bottom:0;height:12px;z-index:40;background:linear-gradient(90deg,var(--azul) 66.66%,var(--broto) 66.66%)}
+.ipf-prog{position:absolute;left:0;bottom:12px;height:6px;width:0;z-index:40;background:var(--broto);transition:width 1s linear;box-shadow:0 0 14px rgba(95,191,99,.55)}
+
+/* logo */
+.ipf-logo{display:block;overflow:visible}
+.ipf-logo .folha{transform-box:fill-box;transform-origin:0% 100%}
+.ipf-logo.cresce .cruz{animation:m-sobe .9s var(--e-entra) both}
+.ipf-logo.cresce .folha{animation:ipf-folha 1.2s .35s var(--e-entra) both}
+@keyframes ipf-folha{from{transform:scale(0) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.mini{position:absolute;left:var(--seg-x);top:60px;width:91px;height:110px;z-index:6}
+
+/* ------------------------------ TEXTO ------------------------------ */
+.cena{position:absolute;z-index:5;left:var(--seg-x);top:var(--cy,290px);width:var(--cw,1000px)}
+.k{display:flex;align-items:center;font:600 46px/1.2 var(--f-corpo);color:var(--broto);margin-bottom:18px}
+.k:before{content:"";flex:none;width:22px;height:22px;margin-right:20px;background:var(--broto)}
+.k.claro{color:var(--osso)}
+.t{font:700 124px/1.04 var(--f-titulo);letter-spacing:-.02em;text-wrap:balance}
+.x{font:400 48px/1.4 var(--f-corpo);margin-top:28px;max-width:900px;color:rgba(246,246,244,.9);text-wrap:pretty}
+.v{position:relative;font:400 66px/1.32 var(--f-citacao);margin-top:36px;text-wrap:pretty}
+.v.aspas:before{content:"\201C";position:absolute;left:-.55em;top:-.12em;font-size:1.6em;line-height:1;color:var(--trigo);opacity:.9}
+.r{font:600 34px/1.4 var(--f-corpo);color:var(--broto);margin-top:18px;letter-spacing:.08em;text-transform:uppercase}
+.selo{display:inline-flex;align-items:center;margin-top:36px;padding:16px 32px;background:var(--broto);color:var(--noite);font:700 40px/1 var(--f-corpo);letter-spacing:.02em}
+.vis{position:absolute;z-index:5}
+
+/* ---------------------------- TRANSIÇÃO ---------------------------- */
+#m-trans .ipf-faixa-t{top:0;bottom:0;left:-300px;width:2600px;opacity:1;transform:translateX(-140%) skewX(-12deg)}
+#m-trans .ipf-faixa-t.a{background:var(--broto)}
+#m-trans .ipf-faixa-t.b{background:linear-gradient(90deg,var(--noite) calc(100% - 60px),var(--azul) calc(100% - 60px))}

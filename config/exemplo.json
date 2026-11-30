@@ -1,0 +1,21 @@
+{
+  "_leia": "Copie este arquivo para config/local.json (que fica fora do git) e preencha. Apague o canal que não tiver OBS. Guia: docs/integracao-obs-holyrics.md",
+  "obs": {
+    "live": {
+      "url": "ws://127.0.0.1:4455",
+      "senha": "",
+      "cena": "Motion",
+      "cenas": {
+        "antes-do-culto.html": "Contagem",
+        "final-do-culto.html": "Final do culto"
+      },
+      "fonte": "Motion Kit - live"
+    },
+    "projecao": {
+      "url": "ws://127.0.0.1:4456",
+      "senha": "",
+      "cena": "Motion",
+      "fonte": "Motion Kit - projeção"
+    }
+  }
+}

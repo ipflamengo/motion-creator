@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Cena — versículo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/ipf/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/ipf/marca.js"></script>
+<script src="../../temas/ipf/tema.js"></script>
+<style>
+/* versículo em destaque: palavras surgem uma a uma, referência no fim */
+.cena{--cw:1040px;top:var(--cy,250px)}
+.v{font-size:var(--tam,76px);margin-top:10px}
+.v.aspas:before{left:-.5em}
+.r{opacity:0;animation:m-sobe .8s var(--e-entra) both;animation-delay:var(--rd,2s)}
+.livro{left:calc(var(--vis-x) - 170px);top:calc(var(--vis-y) - 130px);width:340px;height:260px;animation:m-sobe 1s .3s var(--e-entra) both}
+.livro .pg{transform-box:fill-box;animation:vs-folheia 7s ease-in-out infinite}
+.livro .pg.e{transform-origin:100% 50%}.livro .pg.d{transform-origin:0% 50%;animation-delay:-3.5s}
+@keyframes vs-folheia{0%,70%,100%{transform:none}80%{transform:scaleX(.92) skewY(-2deg)}}
+.livro .luz{animation:vs-luz 5s ease-in-out infinite alternate}
+@keyframes vs-luz{from{opacity:.25}to{opacity:.8}}
+</style></head><body>
+<div id="stage"><div class="cena" id="cena"></div>
+<svg class="vis livro" viewBox="-170 -130 340 260" aria-hidden="true">
+  <ellipse class="luz" cx="0" cy="-20" rx="150" ry="100" fill="var(--broto)" opacity=".4" style="filter:blur(30px)"/>
+  <path class="pg e" d="M-6 -80C-50 -100 -110 -100 -150 -84V96C-110 80 -50 80 -6 100Z" fill="var(--osso)"/>
+  <path class="pg d" d="M6 -80C50 -100 110 -100 150 -84V96C110 80 50 80 6 100Z" fill="var(--osso)"/>
+  <g stroke="var(--azul)" stroke-width="5" stroke-linecap="round" opacity=".55">
+    <path d="M-124 -50C-90 -60 -50 -60 -28 -52M-124 -20C-90 -30 -50 -30 -28 -22M-124 10C-90 0 -50 0 -28 8M-124 40C-90 30 -60 30 -50 34"/>
+    <path d="M124 -50C90 -60 50 -60 28 -52M124 -20C90 -30 50 -30 28 -22M124 10C90 0 50 0 28 8"/>
+  </g>
+  <rect x="-4" y="-84" width="8" height="190" fill="var(--broto)"/>
+</svg></div>
+<script>
+/* ============ EDITE AQUI (ou pelo painel) ============
+   Sempre com livro, capítulo, versículo e versão. */
+M.cena({
+  id: "versiculo",
+  nome: "Versículo",
+  campos: {
+    "Textos": {
+      kicker: { tipo: "texto", padrao: "Prepare o coração", rotulo: "Chamada" },
+      versiculo: { tipo: "textarea", padrao: "Entrai por suas portas com ações de graças e nos seus átrios, com hinos de louvor; rendei-lhe graças e bendizei-lhe o nome.", rotulo: "Versículo" },
+      ref: { tipo: "texto", padrao: "Salmos 100.4 · ARA", rotulo: "Referência", ajuda: "livro cap.vers · versão" }
+    },
+    "Ritmo": {
+      ritmo: { tipo: "numero", padrao: .08, rotulo: "Intervalo entre palavras (s)" },
+      tamanho: { tipo: "numero", padrao: 0, rotulo: "Tamanho da letra (px)", ajuda: "0 = automático pelo tamanho do texto" }
+    }
+  },
+/* ==================================================== */
+  montar(C) {
+    const b = M.$("cena");
+    const k = M.el("p", "k", C.kicker); k.style.animation = "m-sobe .8s var(--e-entra) both";
+    const v = M.el("blockquote", "v aspas");
+    const n = M.palavras(v, C.versiculo, C.ritmo, .5);
+    const tam = C.tamanho || (n > 34 ? 58 : n > 24 ? 64 : n > 14 ? 74 : 86);
+    v.style.setProperty("--tam", tam + "px");
+    const r = M.el("p", "r", C.ref); r.style.setProperty("--rd", (.8 + n * C.ritmo).toFixed(2) + "s");
+    b.append(k, v, r);
+  }
+});
+</script></body></html>

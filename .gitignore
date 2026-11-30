@@ -1,0 +1,9 @@
+node_modules/
+exports/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+dados/
+config/local.json
+.claude/settings.local.json

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Final do culto</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/ipf/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/ipf/marca.js"></script>
+<script src="../../temas/ipf/tema.js"></script>
+<style>
+#bLogo{width:176px;height:212px;z-index:6}
+#bLogo svg{width:100%;height:100%}
+#nomeIgreja{position:absolute;left:0;top:640px;width:1920px;text-align:center;z-index:6;transition:opacity .6s}
+#nomeIgreja p{font:600 34px/1.3 var(--f-corpo);letter-spacing:.32em;text-transform:uppercase;color:var(--osso);opacity:.85;margin-right:-.32em}
+#nomeIgreja b{display:block;width:120px;height:6px;margin:26px auto 0;background:var(--broto);animation:fn-traco 1s 1.1s var(--e-entra) both;transform-origin:50% 50%}
+@keyframes fn-traco{from{transform:scaleX(0)}}
+.intro #nomeIgreja p{animation:m-sobe .9s .8s var(--e-entra) both}
+.slides #nomeIgreja{opacity:0}
+#slides{position:absolute;z-index:6;left:var(--seg-x);top:330px;width:1050px;height:600px;transition:opacity .8s}
+.slide{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;transition:opacity .5s}
+.slide.on{opacity:1}
+.slide.on>*{animation:m-sobe .9s var(--e-entra) both}
+.slide.on>:nth-child(2){animation-delay:.12s}.slide.on>:nth-child(3){animation-delay:.24s}.slide.on>:nth-child(4){animation-delay:.36s}
+.slide.on .ln>span{animation:m-revela .9s var(--e-entra) both;animation-delay:calc(.12s + var(--i,0)*.09s)}
+.slide .t{font-size:128px}.slide .x{font-size:50px}.slide .v{font-size:68px;margin-top:10px}
+#pontos{position:absolute;z-index:6;left:var(--seg-x);bottom:90px;display:flex;transition:opacity .8s}
+#pontos i{margin-right:14px;width:40px;height:6px;background:rgba(246,246,244,.25);transition:background .4s,width .4s}
+#pontos i.on{background:var(--broto);width:90px}
+.intro #slides,.intro #pontos{opacity:0}
+</style></head><body>
+<div id="stage" class="intro">
+  <div class="bloco" id="bLogo"></div>
+  <div id="nomeIgreja"><p id="nome"></p><b></b></div>
+  <div id="slides"></div>
+  <div id="pontos"></div>
+</div>
+<script>
+/* ============================ EDITE AQUI ============================
+   Cada slide é { kicker, titulo, texto } (recado) ou { kicker, versiculo, ref } (Escritura,
+   sempre com livro, capítulo, versículo e versão). | quebra a linha do título. */
+M.tela({
+  id: "final-do-culto",
+  nome: "Final do culto",
+  campos: {
+    "Abertura": {
+      intro: { tipo: "bool", padrao: true, rotulo: "Abrir com o logo no centro" },
+      introSegundos: { tipo: "numero", padrao: 5, rotulo: "Duração da abertura (s)" },
+      nomeIgreja: { tipo: "texto", padrao: "Igreja Presbiteriana no Flamengo", rotulo: "Nome sob o logo" }
+    },
+    "Slides": {
+      segundosPorSlide: { tipo: "numero", padrao: 9, rotulo: "Segundos por slide" },
+      transicao: { tipo: "opcao", padrao: "faixa", rotulo: "Transição", opcoes: [["faixa", "faixa da marca"], ["corte", "fade escuro"], ["suave", "suave"]] },
+      duracaoTransicao: { tipo: "numero", padrao: 1.2, rotulo: "Duração da transição (s)" },
+      slides: { tipo: "lista", rotulo: "Slides",
+        itens: { kicker: { tipo: "texto", rotulo: "Chamada" }, titulo: { tipo: "texto", rotulo: "Título" }, texto: { tipo: "textarea", rotulo: "Texto" },
+                 versiculo: { tipo: "textarea", rotulo: "Versículo (substitui título/texto)" }, ref: { tipo: "texto", rotulo: "Referência" } },
+        padrao: [
+          { kicker: "Obrigado por estar conosco", titulo: "Vá em paz.", texto: "Que a graça do Senhor acompanhe você durante a semana." },
+          { kicker: "Para levar para casa", versiculo: "Bendize, ó minha alma, ao Senhor, e não te esqueças de nem um só de seus benefícios.", ref: "Salmos 103.2 · ARA" },
+          { kicker: "Volte no próximo domingo", titulo: "Domingo,|18h", texto: "Rua dos Ingleses, 231 · Bairro Flamengo, Contagem - MG" }
+        ] }
+    }
+  },
+/* =================================================================== */
+  montar(C) {
+    const $ = M.$, st = $("stage"), F = M.fundo || {};
+    const logo = M.ipf.logo("cresce"); $("bLogo").append(logo);
+    $("nome").textContent = C.nomeIgreja;
+    const box = $("slides");
+    const nodes = (C.slides || []).map(s => {
+      const d = M.el("div", "slide");
+      if (s.kicker) d.append(M.el("p", "k", s.kicker));
+      if (s.versiculo) d.append(M.el("blockquote", "v aspas", s.versiculo), M.el("p", "r", s.ref || ""));
+      else { d.append(M.linhas(M.el("h1", "t"), s.titulo || "")); if (s.texto) d.append(M.el("p", "x", s.texto)); }
+      box.append(d); return d;
+    });
+    const pts = nodes.map(() => { const i = M.el("i"); $("pontos").append(i); return i; });
+    if (nodes.length < 2) $("pontos").style.display = "none";
+    let i = -1;
+    const mostra = n => { nodes.forEach((d, j) => d.classList.toggle("on", j === n)); pts.forEach((p, j) => p.classList.toggle("on", j === n)); };
+    function prox() {
+      if (!nodes.length) return;
+      const n = (i + 1) % nodes.length;
+      if (i < 0 || C.transicao === "suave") { i = n; mostra(i); }
+      else M.transicao(C.transicao, C.duracaoTransicao, () => { i = n; mostra(i); });
+    }
+    const arte = (x, y, s, r, o = 1) => { if (F.arte) { F.arte.style.cssText += `;--ax:${x}px;--ay:${y}px;--as:${s};--ar:${r}deg`; F.arte.style.opacity = o; } };
+    /* rodízio com pausa (atalhos → e Espaço, ou Próxima/Pausar no painel) */
+    let roda = null, pausado = false, rodando = false;
+    const agenda = () => { roda && roda(); roda = pausado ? null : M.cada(Math.max(3, C.segundosPorSlide), prox); };
+    function slides() {
+      st.className = "slides";
+      M.poe($("bLogo"), [150, 90, .62, 1]); arte(0, 0, 1, 0);
+      M.depois(.7, () => { rodando = true; prox(); agenda(); });
+    }
+    const pausa = p => { pausado = p; if (rodando) agenda(); };
+    M.teclas["ArrowRight"] = () => { if (!rodando) return; pausado = false; prox(); agenda(); };
+    M.teclas[" "] = () => pausa(!pausado);
+    M.comandos.pausar = () => pausa(true);
+    M.comandos.continuar = () => pausa(false);
+    M.estadoRemoto = () => ({ pausado, podePausar: nodes.length > 1 });
+    return {
+      iniciar() {
+        if (C.intro) { M.poe($("bLogo"), [Math.round(960 - 176 * 1.45 / 2), 250, 1.45, 1]); arte(-490, -20, 1.25, 45, .35); M.depois(C.introSegundos, slides); }
+        else { $("bLogo").style.transition = "none"; slides(); }
+      }
+    };
+  }
+});
+</script></body></html>

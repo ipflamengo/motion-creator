@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Painel — Motion Kit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="projetos/index.js"></script>
+<style>
+/* Painel genérico: lê os campos (schema) de cada tela/cena e gera o link com parâmetros. */
+:root{--bg:#0d1117;--p:#161b22;--l:#2a313c;--t:#e6e8eb;--s:#9aa4af;--a:#5FBF63;--a2:#01426A}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--t);font:400 14px/1.45 system-ui,'Segoe UI',Arial,sans-serif;padding:18px;max-width:1560px;margin:auto}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+h1{font:700 22px/1 system-ui;letter-spacing:-.01em}h1 b{color:var(--a)}
+header select{width:auto;min-width:260px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--p);color:var(--t);border:1px solid var(--l);border-radius:999px;padding:8px 16px;font-weight:600}
+.tabs button.on{background:var(--a);color:#06210a;border-color:var(--a)}
+.lay{display:grid;grid-template-columns:minmax(340px,540px) 1fr;gap:18px;align-items:start}
+@media(max-width:960px){.lay{grid-template-columns:1fr}.dir{position:static!important}}
+details{background:var(--p);border:1px solid var(--l);border-radius:10px;margin-bottom:10px}
+summary{cursor:pointer;padding:11px 14px;font-weight:700;letter-spacing:.02em;color:var(--a);list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary small{color:var(--s);font-weight:400}
+summary:after{content:"+";color:var(--s)}details[open] summary:after{content:"–"}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 14px 14px}.g .w{grid-column:1/-1}
+label{display:block;font-size:12px;font-weight:600;margin-bottom:3px;color:#c9d0d6}
+.aj{display:block;font-size:11px;color:var(--s);margin-top:2px}
+input,select,textarea{width:100%;background:#0a0d12;color:var(--t);border:1px solid #303846;border-radius:6px;padding:7px 9px;font:inherit}
+input::placeholder,textarea::placeholder{color:#5f6b78}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--a);outline-offset:-1px}
+.mod{border-color:var(--a)}
+.cor{display:flex;gap:6px}.cor input[type=color]{width:42px;padding:2px;flex:none}
+button{background:#222a35;color:var(--t);border:0;border-radius:6px;padding:7px 12px;font:600 13px system-ui;cursor:pointer}
+button:hover{filter:brightness(1.15)}button.p{background:var(--a);color:#06210a}
+.lista{grid-column:1/-1}
+.item{border:1px solid #303846;border-radius:8px;padding:9px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.item .w{grid-column:1/-1}.item .bt{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
+.item .bt button{padding:4px 10px}
+.dir{position:sticky;top:12px}
+.pv{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:10px;border:1px solid var(--l)}
+.pv iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+textarea#url{font:12px/1.4 ui-monospace,monospace;color:#cfe3f3}
+.dica{font-size:12px;color:var(--s);margin-top:8px}.dica b{color:var(--t)}
+kbd{background:#222a35;border-radius:4px;padding:1px 6px;font:600 11px monospace}
+#aviso{color:#f0b35a;font-size:13px;margin:8px 0;display:none}
+/* controle central (só com o servidor: iniciar-servidor.bat) */
+#ctl{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:12px 14px;margin-bottom:12px;display:none}
+#ctl h2{font:700 13px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--a);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+#ctl h2 small{font-weight:600;letter-spacing:0;text-transform:none;color:var(--s)}
+#ctl h2 small.off{color:#f0b35a}
+.envia{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.envia button{flex:1;padding:10px 12px;font-size:14px}
+.envia .proj{background:#1f6feb;color:#fff}.envia .live{background:#d1242f;color:#fff}.envia .amb{background:#6e40c9;color:#fff}
+.canal{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--l)}
+.canal b{font-size:13px}.canal .ar{font-size:13px;color:var(--s);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.canal .ar.on{color:var(--t)}.canal .ar.on:before{content:"● ";color:#e5534b}
+.canal .bts{display:flex;gap:4px}.canal .bts button{padding:5px 9px;font-size:12px}
+.canal .bts button:disabled{opacity:.35;cursor:default;filter:none}
+.envia button.noar{box-shadow:inset 0 0 0 2px #fff}
+.envia button small{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:2px}
+.canal .sd{font-size:11px;color:var(--s);display:block}.canal .sd.off{color:#f0b35a}
+.canal .bts button.on{background:#f0b35a;color:#2a1b00}
+.canal .seg{color:#8fb8ff}
+.canal .obs{color:#5FBF63}.canal .obs.off{color:#f0b35a}
+.oculto{display:none!important}
+.seguir{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--s);margin-top:8px;font-weight:400}
+.seguir input{width:auto}
+/* telas do projetor */
+#projBox{border-top:1px solid var(--l);margin-top:10px;padding-top:10px}
+#projBox .itensTopo small{font-weight:600;color:var(--s)}#projBox .itensTopo small.off{color:#f0b35a}
+.tela-p{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 0;border-bottom:1px solid #222a35}
+.tela-p:last-child{border-bottom:0}
+.tela-p .nm{flex:1 1 150px;font-weight:600;font-size:13px}.tela-p .nm span{display:block;font-size:11px;color:var(--s);font-weight:400}
+.tela-p select{width:auto;padding:5px 8px}
+.tela-p button{padding:5px 9px;font-size:12px}
+button.alerta{background:#f0b35a;color:#2a1b00}
+/* itens prontos */
+#itensBox{border-top:1px solid var(--l);margin-top:10px;padding-top:10px}
+.itensTopo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.itensTopo b{font-size:13px}
+.item-p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;align-items:center;padding:7px 0;border-bottom:1px solid #222a35}
+.item-p .nm{flex:1 1 160px;min-width:0}
+.item-p:last-child{border-bottom:0}
+.item-p .nm{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-p .sub{display:block;font-size:11px;color:var(--s);font-weight:400}
+.item-p .sub i{font-style:normal;color:#e5534b;font-weight:700}
+.item-p .bts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.item-p .bts button{padding:5px 8px;font-size:12px}
+.item-p .bts .pj{background:#1f6feb;color:#fff}.item-p .bts .lv{background:#d1242f;color:#fff}.item-p .bts .am{background:#6e40c9;color:#fff}
+.item-p .bts button.noar{box-shadow:inset 0 0 0 2px #fff}
+.item-p.editando{background:#1b2533;border-radius:6px;padding-left:6px;padding-right:6px}
+.vazio{font-size:12px;color:var(--s);padding:4px 0}
+/* modo compacto (doca do OBS, janela pequena): só controle e itens */
+body.compacto{padding:8px;font-size:13px}
+body.compacto header h1,body.compacto #proj,body.compacto .tabs,body.compacto #form,body.compacto .pv,body.compacto .acoes,
+body.compacto #url,body.compacto .dica,body.compacto .envia,body.compacto .so-completo{display:none!important}
+body.compacto header{margin-bottom:8px}
+body.compacto .lay{display:block}
+body.compacto .dir{position:static}
+body.compacto #ctl{display:block;padding:10px;margin:0}
+body.compacto .canal{grid-template-columns:1fr auto}
+body.compacto .canal .ar{grid-column:1/-1;order:3}
+body.compacto .item-p .bts button{padding:8px 11px;font-size:13px}
+</style></head><body>
+<header><h1>Motion <b>Kit</b> · painel</h1><select id="proj"></select>
+  <label id="estWrap" style="display:none;margin:0;font-weight:600;color:var(--s)">Estação
+    <select id="estacao" style="min-width:150px;margin-left:6px">
+      <option value="todas">Todas (mesa central)</option><option value="projecao">Projeção</option><option value="live">Live</option>
+    </select></label></header>
+<div class="tabs" id="tabs"></div>
+<p id="aviso"></p>
+<div class="lay">
+  <div id="form"><p class="dica">Carregando campos…</p></div>
+  <div class="dir">
+    <div id="ctl">
+      <h2>Controle central <small id="ctlSt">conectando…</small></h2>
+      <div class="envia">
+        <button class="proj" data-canal="projecao" data-rotulo="▶ Projeção">▶ Projeção</button>
+        <button class="live" data-canal="live" data-rotulo="▶ Live">▶ Live</button>
+        <button class="amb" data-canal="ambos" data-rotulo="▶ Ambos">▶ Ambos</button>
+      </div>
+      <div id="canais"></div>
+      <label class="seguir"><input type="checkbox" id="seguir"> Live acompanha a projeção (os controles da live continuam manuais)</label>
+      <div id="projBox" class="oculto">
+        <div class="itensTopo"><b>Telas da projeção <small id="projSt"></small></b><button id="bOcultar" title="Esconde todas as janelas do projetor (atalho no computador: Ctrl+Alt+Shift+H)">Esconder projetor</button></div>
+        <div id="telas"></div>
+      </div>
+      <div id="itensBox">
+        <div class="itensTopo"><b>Itens prontos</b><button id="bItem" class="so-completo">＋ Salvar esta tela como item</button></div>
+        <div id="itens"><p class="vazio">Nenhum item ainda. Ajuste uma tela e clique em "Salvar esta tela como item".</p></div>
+      </div>
+    </div>
+    <div class="pv" id="pv"><iframe id="fr" title="prévia"></iframe></div>
+    <div class="acoes">
+      <button class="p" id="bCopiar">Copiar link</button>
+      <button id="bPrevia">Atualizar prévia</button>
+      <button id="bAbrir">Abrir em tela cheia</button>
+      <button id="bSalvar">Salvar preset</button>
+      <button id="bCarregar">Carregar preset</button>
+      <button id="bLimpar">Limpar esta tela</button>
+      <input type="file" id="arq" accept=".json" hidden>
+    </div>
+    <textarea id="url" rows="4" readonly></textarea>
+    <p class="dica" id="dicaFile" style="color:#f0b35a;display:none">Aberto como arquivo local: o link serve para o OBS, mas o <b>Holyrics</b> não abre <code>file:///</code>. Para o Holyrics, abra o painel pelo <b>iniciar-servidor.bat</b> e copie o link de lá.</p>
+    <p class="dica" id="dicaCtl" style="display:none"><b>Controle central:</b> os botões acima mandam esta tela para as saídas fixas
+    <code>saida.html?canal=projecao&amp;fundo=preto</code> (item URL do Holyrics) e <code>saida.html?canal=live</code> (fonte de navegador do OBS).
+    O link abaixo continua servindo para usos avulsos.</p>
+    <p class="dica">Cole o link na <b>Fonte de Navegador</b> do OBS (1920×1080, "Arquivo local" desmarcado) ou num item <b>URL</b> do Holyrics.
+    Campo vazio = usa o padrão do arquivo (texto cinza). Atalhos na tela (OBS: botão direito › Interagir):
+    <kbd>→</kbd> próxima cena · <kbd>Espaço</kbd> pausa · <kbd>F</kbd> tela cheia.</p>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+if (location.protocol === "file:") $("dicaFile").style.display = "block";
+/* ?compacto=1: doca do OBS / janela pequena (só controle central e itens prontos) */
+if (new URLSearchParams(location.search).get("compacto") === "1") document.body.classList.add("compacto");
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+let P = null, S = null, schemas = {}, tela = null;
+const chaveLS = () => "motionkit:" + P.id;
+const salvar = () => { try { localStorage.setItem(chaveLS(), JSON.stringify(S)); } catch (e) {} };
+const prefixo = arq => arq.replace(/\.html$/, "").replace(/^cena-/, "");
+const base = () => "projetos/" + P.id + "/";
+
+/* ---------- projetos ---------- */
+(window.PROJETOS || []).forEach(p => $("proj").append(new Option(p.nome, p.id)));
+$("proj").onchange = () => { localStorage.setItem("motionkit:ultimo", $("proj").value); carregaProjeto($("proj").value); };
+const ult = localStorage.getItem("motionkit:ultimo");
+if (ult && (window.PROJETOS || []).some(p => p.id === ult)) $("proj").value = ult;
+carregaProjeto($("proj").value);
+
+/* item pronto → formulário: projeto, tela e valores vêm da url salva */
+let itemPendente = null, itemEditando = null;
+function partesItem(it) {
+  const m = /^projetos\/([^/]+)\/([^?]+)(?:\?(.*))?$/.exec(it.url) || [];
+  const v = {}; new URLSearchParams(m[3] || "").forEach((x, k) => { if (k !== "painel" && k !== "espera") v[k] = x; });
+  return { projeto: m[1], tela: m[2], valores: v };
+}
+function aplicaItemNoForm(it) {
+  const p = partesItem(it);
+  if (!P.telas.some(t => t.arq === p.tela)) { aviso("A tela do item não existe mais neste projeto: " + p.tela); return; }
+  S.tab = p.tela; S.v[p.tela] = p.valores; itemEditando = it.id; salvar();
+}
+function editaItem(it) {
+  const p = partesItem(it);
+  if (!p.projeto) return aviso("Item com endereço inválido.");
+  if (!P || p.projeto !== P.id) { itemPendente = it; $("proj").value = p.projeto; localStorage.setItem("motionkit:ultimo", p.projeto); carregaProjeto(p.projeto); }
+  else { aplicaItemNoForm(it); montaTabs(); }
+  scrollTo({ top: 0, behavior: "smooth" });
+}
+function carregaProjeto(id) {
+  window.PROJETO = null; schemas = {};
+  const s = document.createElement("script"); s.src = "projetos/" + id + "/projeto.js?" + Date.now();
+  s.onload = () => {
+    P = window.PROJETO;
+    try { S = JSON.parse(localStorage.getItem(chaveLS()) || "{}"); } catch (e) { S = {}; }
+    S.v = S.v || {}; S.tab = S.tab && P.telas.some(t => t.arq === S.tab) ? S.tab : P.telas[0].arq;
+    if (itemPendente) { aplicaItemNoForm(itemPendente); itemPendente = null; }
+    buscaSchemas();
+  };
+  s.onerror = () => aviso("Não achei projetos/" + id + "/projeto.js");
+  document.head.append(s);
+}
+function aviso(t) { $("aviso").textContent = t; $("aviso").style.display = t ? "block" : "none"; }
+
+/* ---------- schemas: cada arquivo responde com seus campos ---------- */
+function buscaSchemas() {
+  const arqs = P.telas.map(t => t.arq).concat(P.cenas.map(c => c.arq));
+  const frames = new Map();
+  let faltam = arqs.length;
+  const fim = () => { window.removeEventListener("message", ouve); frames.forEach((a, f) => f.remove()); montaTabs(); };
+  const ouve = e => {
+    if (!e.data || e.data.motion !== "schema") return;
+    for (const [f, arq] of frames) if (f.contentWindow === e.source && !schemas[arq]) { schemas[arq] = e.data; if (--faltam === 0) fim(); }
+  };
+  window.addEventListener("message", ouve);
+  arqs.forEach(arq => {
+    const f = document.createElement("iframe"); f.style.cssText = "position:absolute;width:10px;height:10px;left:-99px;opacity:0";
+    f.src = base() + arq + "?schema=1"; frames.set(f, arq); document.body.append(f);
+  });
+  setTimeout(() => { if (faltam > 0) { aviso("Alguns arquivos não responderam: " + arqs.filter(a => !schemas[a]).join(", ")); fim(); } }, 6000);
+}
+
+/* ---------- abas e formulário ---------- */
+function montaTabs() {
+  $("tabs").innerHTML = "";
+  P.telas.forEach(t => {
+    const b = document.createElement("button"); b.textContent = t.nome; b.className = t.arq === S.tab ? "on" : "";
+    b.onclick = () => { S.tab = t.arq; salvar(); montaTabs(); }; $("tabs").append(b);
+  });
+  montaForm();
+}
+const V = () => (S.v[S.tab] = S.v[S.tab] || {});
+function opcoesDe(c) {
+  if (typeof c.opcoes === "string" && c.opcoes.startsWith("@cenas")) {
+    const o = P.cenas.map(x => [x.arq, x.nome]);
+    if (c.opcoes.includes("+")) o.unshift([c.opcoes.split("+")[1], c.opcoes.split("+")[1] + " (esta tela)"]);
+    return o;
+  }
+  return c.opcoes || [];
+}
+function campo(c, chave, valor, aoMudar) {
+  const d = document.createElement("div");
+  if (c.tipo === "textarea" || c.tipo === "lista" || /w/.test(c.largura || "")) d.className = "w";
+  const ph = c.placeholder ?? (c.padrao == null ? "" : typeof c.padrao === "object" ? "" : String(c.padrao));
+  const v = valor ?? "";
+  let h = `<label>${esc(c.rotulo || chave)}</label>`;
+  if (c.tipo === "bool") h += `<select><option value="">padrão (${c.padrao ? "sim" : "não"})</option><option value="1"${v === "1" ? " selected" : ""}>sim</option><option value="0"${v === "0" ? " selected" : ""}>não</option></select>`;
+  else if (c.tipo === "opcao") { const op = opcoesDe(c); h += `<select><option value="">padrão (${esc((op.find(o => o[0] === c.padrao) || [, c.padrao])[1])})</option>${op.map(([a, b]) => `<option value="${esc(a)}"${a === v ? " selected" : ""}>${esc(b)}</option>`).join("")}</select>`; }
+  else if (c.tipo === "textarea") h += `<textarea rows="2" placeholder="${esc(ph)}">${esc(v)}</textarea>`;
+  else if (c.tipo === "cor") h += `<div class="cor"><input type="color" value="${esc(v || ph || "#000000")}"><input placeholder="${esc(ph)}" value="${esc(v)}"></div>`;
+  else h += `<input type="${c.tipo === "data" ? "date" : c.tipo === "hora" ? "time" : "text"}" ${c.tipo === "numero" ? 'inputmode="decimal"' : ""} placeholder="${esc(ph)}" value="${esc(v)}">`;
+  const aj = [c.ajuda, (c.tipo === "data" || c.tipo === "hora") && c.padrao ? "padrão: " + c.padrao : ""].filter(Boolean).join(" · ");
+  if (aj) h += `<span class="aj">${esc(aj)}</span>`;
+  d.innerHTML = h;
+  const inp = d.querySelector("textarea, select, .cor input:last-child, input");
+  if (c.tipo === "cor") { const [pk, tx] = d.querySelectorAll("input"); pk.oninput = () => { tx.value = pk.value; aoMudar(tx.value); }; tx.oninput = () => aoMudar(tx.value); }
+  else inp.addEventListener("input", () => aoMudar(inp.value));
+  if (v !== "") inp.classList.add("mod");
+  return d;
+}
+function lista(c, chave) {
+  const d = document.createElement("div"); d.className = "lista";
+  let arr = V()[chave] ? JSON.parse(V()[chave]) : JSON.parse(JSON.stringify(c.padrao || []));
+  const grava = () => { V()[chave] = JSON.stringify(arr); salvar(); atualiza(); desenha(); };
+  function desenha() {
+    d.innerHTML = `<label>${esc(c.rotulo || chave)} ${V()[chave] ? "<i style='color:var(--a)'>(editado)</i>" : "<i style='color:var(--s)'>(padrão)</i>"}</label>`;
+    arr.forEach((it, i) => {
+      const box = document.createElement("div"); box.className = "item";
+      for (const k in c.itens) {
+        const ci = Object.assign({}, c.itens[k], { padrao: undefined, placeholder: "" });
+        const f = campo(ci, k, it[k] == null ? "" : String(it[k]), val => { if (val === "") delete it[k]; else it[k] = ci.tipo === "numero" ? parseFloat(val.replace(",", ".")) : val; V()[chave] = JSON.stringify(arr); salvar(); atualiza(); });
+        f.querySelector("select option[value='']")?.remove();
+        box.append(f);
+      }
+      const bt = document.createElement("div"); bt.className = "bt";
+      [["↑", () => { if (i) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; grava(); } }], ["↓", () => { if (i < arr.length - 1) { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; grava(); } }],
+       ["Duplicar", () => { arr.splice(i + 1, 0, JSON.parse(JSON.stringify(it))); grava(); }], ["Remover", () => { arr.splice(i, 1); grava(); }]]
+        .forEach(([t, fn]) => { const b = document.createElement("button"); b.textContent = t; b.onclick = fn; bt.append(b); });
+      box.append(bt); d.append(box);
+    });
+    const add = document.createElement("button"); add.textContent = "+ Adicionar";
+    add.onclick = () => { const n = {}; for (const k in c.itens) if (c.itens[k].tipo === "opcao") n[k] = opcoesDe(c.itens[k])[0]?.[0]; else if (c.itens[k].tipo === "numero") n[k] = 10; arr.push(n); grava(); };
+    const rs = document.createElement("button"); rs.textContent = "Restaurar padrão"; rs.style.marginLeft = "6px";
+    rs.onclick = () => { delete V()[chave]; arr = JSON.parse(JSON.stringify(c.padrao || [])); salvar(); atualiza(); desenha(); };
+    d.append(add, rs);
+  }
+  desenha(); return d;
+}
+function grupo(titulo, campos, pref, aberto) {
+  const det = document.createElement("details"); if (aberto) det.open = true;
+  det.innerHTML = `<summary><span>${esc(titulo)}</span></summary>`;
+  const g = document.createElement("div"); g.className = "g";
+  campos.forEach(c => {
+    const chave = pref + c.chave;
+    if (c.tipo === "lista") g.append(lista(c, chave));
+    else g.append(campo(c, chave, V()[chave], val => { if (val === "") delete V()[chave]; else V()[chave] = val; salvar(); atualiza(); }));
+  });
+  det.append(g); return det;
+}
+function montaForm() {
+  const sc = schemas[S.tab], f = $("form"); f.innerHTML = "";
+  if (!sc) { f.innerHTML = "<p class='dica'>Esta tela não respondeu. Abra o arquivo direto para ver erros.</p>"; return; }
+  sc.grupos.forEach((g, i) => f.append(grupo(g.nome, g.campos, "", i === 0)));
+  const usaCenas = sc.grupos.some(g => g.campos.some(c => c.tipo === "lista" && c.itens && c.itens.cena));
+  if (usaCenas) P.cenas.forEach(c => { const s = schemas[c.arq]; if (s) s.grupos.forEach(g => f.append(grupo("Cena · " + c.nome + (s.grupos.length > 1 ? " · " + g.nome : ""), g.campos, prefixo(c.arq) + ".", false))); });
+  (sc.tema || []).forEach(g => f.append(grupo("Tema · " + g.nome, g.campos, "", false)));
+  atualiza(true);
+}
+
+/* ---------- link e prévia ---------- */
+/** caminho relativo à raiz do kit (é o que vai para as saídas do controle central) */
+function relativo(previa) {
+  const q = new URLSearchParams(); const v = V();
+  Object.keys(v).sort().forEach(k => { if (v[k] !== "" && v[k] != null) q.set(k, v[k]); });
+  if (previa) q.set("painel", "1");
+  const s = q.toString();
+  return base() + S.tab + (s ? "?" + s : "");
+}
+function gerar(previa) { return new URL(relativo(previa), location.href).href; }
+let tm;
+function atualiza(ja) { $("url").value = gerar(); window.atualizaControle && window.atualizaControle(); clearTimeout(tm); tm = setTimeout(previa, ja ? 0 : 700); }
+function previa() { $("fr").src = gerar(true); }
+function escala() { $("fr").style.transform = `scale(${$("pv").clientWidth / 1920})`; }
+addEventListener("resize", escala); escala();
+$("bCopiar").onclick = () => { $("url").select(); navigator.clipboard ? navigator.clipboard.writeText($("url").value) : document.execCommand("copy"); $("bCopiar").textContent = "Copiado!"; setTimeout(() => $("bCopiar").textContent = "Copiar link", 1400); };
+$("bPrevia").onclick = previa;
+$("bAbrir").onclick = () => window.open(gerar(), "_blank");
+$("bLimpar").onclick = () => { if (confirm("Limpar os campos desta tela?")) { S.v[S.tab] = {}; salvar(); montaForm(); } };
+$("bSalvar").onclick = () => {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ projeto: P.id, tela: S.tab, valores: V() }, null, 2)], { type: "application/json" }));
+  a.download = `preset-${prefixo(S.tab)}.json`; a.click();
+};
+$("bCarregar").onclick = () => $("arq").click();
+$("arq").onchange = async () => {
+  try { const j = JSON.parse(await $("arq").files[0].text()); if (j.tela) S.tab = j.tela; S.v[S.tab] = j.valores || {}; salvar(); montaTabs(); }
+  catch (e) { aviso("Arquivo de preset inválido."); }
+  $("arq").value = "";
+};
+
+/* ---------- controle central: envia para as saídas (saida.html?canal=...) ---------- */
+if (location.protocol.startsWith("http")) (function () {
+  $("ctl").style.display = "block"; $("dicaCtl").style.display = "block";
+  let versao = 0, est = null;
+  const nomeTela = () => (P && P.telas.find(t => t.arq === S.tab) || {}).nome || S.tab;
+  async function manda(c) {
+    try {
+      const r = await fetch("api/comando", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(c) });
+      const j = await r.json();
+      if (!r.ok) aviso("Controle central: " + (j.erro || r.status)); else { aviso(""); desenha(j); }
+    } catch (e) { aviso("Controle central: o servidor não respondeu. Ele está aberto (iniciar-servidor.bat)?"); }
+  }
+  /* estação: cada computador pode mostrar só o seu canal (ou todos, na mesa central) */
+  let estacao = new URLSearchParams(location.search).get("estacao") || localStorage.getItem("motionkit:estacao") || "todas";
+  $("estWrap").style.display = ""; $("estacao").value = estacao;
+  function aplicaEstacao() {
+    document.querySelectorAll(".envia button").forEach(b => b.classList.toggle("oculto", estacao !== "todas" && b.dataset.canal !== estacao));
+    $("seguir").parentNode.classList.toggle("oculto", estacao === "projecao");
+    desenha();
+  }
+  $("estacao").onchange = () => { estacao = $("estacao").value; localStorage.setItem("motionkit:estacao", estacao); aplicaEstacao(); };
+  $("seguir").onchange = () => manda({ canal: "live", acao: "seguir", valor: $("seguir").checked ? 1 : 0 });
+  /* o que o motion aceita: relato da saída (mais exato, inclui "pausado");
+     sem saída aberta, usa o que a tela declarou no schema; desconhecido = libera */
+  function controlesDe(k) {
+    if (k.motion) return k.motion;
+    const m = k.atual && /^projetos\/([^/]+)\/([^?]+)/.exec(k.atual.url);
+    const sc = m && P && m[1] === P.id && schemas[m[2]];
+    if (sc && sc.controles) return { proxima: sc.controles.proxima, pausa: sc.controles.pausa, pausado: false };
+    return { proxima: true, pausa: true, pausado: false };
+  }
+  document.querySelectorAll(".envia button").forEach(b => b.onclick = () => {
+    if (!P || !S) return;
+    const t = P.telas.find(x => x.arq === S.tab) || {};
+    manda({ canal: b.dataset.canal, acao: "exibir", url: relativo(), nome: nomeTela(), sobreposicao: t.sobreposicao ? 1 : 0 });
+  });
+  /* os botões refletem o estado: o que está no ar, se a saída está aberta,
+     se o motion aceita "próxima"/"pausa" e se está pausado (Pausar ↔ Continuar) */
+  function desenha(e) {
+    if (e) { est = e; versao = e.versao; }
+    if (!est) return;
+    const meu = P && S ? relativo() : null;
+    document.querySelectorAll(".envia button").forEach(b => {
+      const ids = b.dataset.canal === "ambos" ? Object.keys(est.canais) : [b.dataset.canal];
+      const noar = !!meu && ids.every(id => est.canais[id] && est.canais[id].atual && est.canais[id].atual.url === meu);
+      b.classList.toggle("noar", noar);
+      b.innerHTML = b.dataset.rotulo + (noar ? "<small>esta tela está no ar</small>" : "");
+    });
+    if (est.canais.live) $("seguir").checked = !!est.canais.live.seguir;
+    desenhaItens(); desenhaProjetor();
+    $("canais").innerHTML = "";
+    Object.values(est.canais).forEach(k => {
+      const m = k.atual ? controlesDe(k) : null, d = document.createElement("div"); d.className = "canal";
+      const ig = k.integracao;
+      const igTxt = !ig ? "" : `<span class="sd obs${ig.conectado && !ig.erro ? "" : " off"}" title="${esc(ig.erro || (ig.cena ? "cena no programa: " + ig.cena : ""))}">${ig.conectado ? (ig.erro ? "OBS: erro" : "OBS conectado") : "OBS desconectado"}</span>`;
+      if (estacao !== "todas" && k.id !== estacao) d.classList.add("oculto");
+      d.innerHTML = `<b>${esc(k.nome)}<span class="sd${k.saida ? "" : " off"}">${k.saida ? "saída aberta" : "saída fechada"}</span>${igTxt}${k.seguir ? '<span class="sd seg">acompanha a projeção</span>' : ""}</b>` +
+        `<span class="ar${k.atual ? " on" : ""}" title="${esc(k.atual ? k.atual.url : "")}">${esc(k.atual ? k.atual.nome : "nada no ar")}</span><span class="bts"></span>`;
+      const bts = [
+        ["Próxima", "proxima", !!(m && m.proxima), false],
+        m && m.pausado ? ["Continuar", "continuar", !!m.pausa, true] : ["Pausar", "pausar", !!(m && m.pausa), false],
+        ["Tirar", "tirar", !!k.atual, false]
+      ];
+      bts.forEach(([t, a, pode, on]) => {
+        const b = document.createElement("button"); b.textContent = t; b.disabled = !pode; if (on) b.className = "on";
+        b.title = !k.atual ? "nada no ar" : !pode && a !== "tirar" ? "este motion não tem essa ação" : !k.saida ? "a saída deste canal está fechada: o comando vale quando ela abrir o motion de novo" : "";
+        b.onclick = () => manda({ canal: k.id, acao: a }); d.querySelector(".bts").append(b);
+      });
+      $("canais").append(d);
+    });
+  }
+  window.atualizaControle = () => desenha();
+
+  /* ---------- itens prontos ---------- */
+  $("bItem").onclick = async () => {
+    if (!P || !S) return;
+    const ed = itemEditando && est && est.itens.find(x => x.id === itemEditando);
+    const mesmaTela = ed && partesItem(ed).tela === S.tab && partesItem(ed).projeto === P.id;
+    const nome = prompt(mesmaTela ? `Nome do item (mantenha "${ed.nome}" para atualizar o item, ou mude para criar outro):` : "Nome do item (ex.: Abertura 19h, Aviso EBD):", mesmaTela ? ed.nome : nomeTela());
+    if (!nome || !nome.trim()) return;
+    const t = P.telas.find(x => x.arq === S.tab) || {};
+    const item = { nome: nome.trim(), url: relativo(), sobreposicao: !!t.sobreposicao, projeto: P.id, tela: S.tab, telaNome: nomeTela() };
+    if (mesmaTela && nome.trim() === ed.nome) item.id = ed.id;
+    const j = await post("api/itens", { acao: "salvar", item });
+    if (j) { const novo = j.itens.find(x => x.nome === item.nome && x.url === item.url); if (novo) itemEditando = novo.id; }
+  };
+  async function post(url, c) {
+    try {
+      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(c) });
+      const j = await r.json();
+      if (!r.ok) { aviso("Controle central: " + (j.erro || r.status)); return null; }
+      aviso(""); desenha(j); return j;
+    } catch (e) { aviso("Controle central: o servidor não respondeu."); return null; }
+  }
+  /* ---------- projetor: qual canal cada monitor mostra ---------- */
+  $("bOcultar").onclick = () => post("api/projetor", { acao: "ocultar", valor: est && est.projetor && est.projetor.oculto ? 0 : 1 });
+  function desenhaProjetor() {
+    const pj = est && est.projetor;
+    const ver = pj && (pj.conectado || pj.telas.length) && estacao !== "live";
+    $("projBox").classList.toggle("oculto", !ver);
+    if (!ver) return;
+    $("projSt").textContent = pj.conectado ? "· projetor conectado" : "· projetor fechado (iniciar-projetor.bat)";
+    $("projSt").className = pj.conectado ? "" : "off";
+    $("bOcultar").textContent = pj.oculto ? "Mostrar projetor" : "Esconder projetor";
+    $("bOcultar").className = pj.oculto ? "alerta" : "";
+    const box = $("telas"); box.innerHTML = "";
+    pj.telas.forEach(t => {
+      const d = document.createElement("div"); d.className = "tela-p";
+      d.innerHTML = `<span class="nm">${esc(t.nome)}<span>${t.largura}×${t.altura}${t.primaria ? " · principal" : ""}</span></span>`;
+      const sel = document.createElement("select");
+      [["", "Desligada"]].concat(Object.values(est.canais).map(k => [k.id, "Mostra: " + k.nome])).forEach(([v, r]) => sel.append(new Option(r, v)));
+      sel.value = pj.mapa[t.chave] || "";
+      sel.onchange = () => post("api/projetor", { acao: "mapear", tela: t.chave, canal: sel.value });
+      const b = document.createElement("button"); b.textContent = "Identificar"; b.title = "Mostra o nome nesta tela por 3 s";
+      b.onclick = () => post("api/projetor", { acao: "identificar", tela: t.chave });
+      d.append(sel, b); box.append(d);
+    });
+  }
+  function desenhaItens() {
+    const box = $("itens"), lista = (est && est.itens) || [];
+    if (!lista.length) { box.innerHTML = '<p class="vazio">Nenhum item ainda. Ajuste uma tela e clique em "Salvar esta tela como item".</p>'; return; }
+    box.innerHTML = "";
+    const canaisVis = estacao === "todas" ? ["projecao", "live", "ambos"] : [estacao];
+    lista.forEach((it, i) => {
+      const noAr = Object.values(est.canais).filter(k => k.atual && k.atual.item === it.id).map(k => k.nome);
+      const d = document.createElement("div"); d.className = "item-p" + (it.id === itemEditando ? " editando" : "");
+      d.innerHTML = `<span class="nm" title="${esc(it.url)}">${esc(it.nome)}<span class="sub">${esc(it.telaNome || it.tela)}${it.sobreposicao ? " · sobreposição" : ""}${noAr.length ? ` · <i>● ${esc(noAr.join(" + "))}</i>` : ""}</span></span><span class="bts"></span>`;
+      const bts = d.querySelector(".bts");
+      const bt = (txt, cls, fn, title) => { const b = document.createElement("button"); b.textContent = txt; if (cls) b.className = cls; if (title) b.title = title; b.onclick = fn; bts.append(b); return b; };
+      const rot = { projecao: ["▶ Proj.", "pj"], live: ["▶ Live", "lv"], ambos: ["▶ Ambos", "am"] };
+      canaisVis.forEach(c => {
+        const b = bt(rot[c][0], rot[c][1], () => manda({ canal: c, acao: "exibir", item: it.id }), "Exibir na " + (c === "ambos" ? "projeção e na live" : est.canais[c].nome));
+        const ids = c === "ambos" ? Object.keys(est.canais) : [c];
+        if (ids.every(id => est.canais[id].atual && est.canais[id].atual.item === it.id)) b.classList.add("noar");
+      });
+      bt("✎", "so-completo", () => editaItem(it), "Abrir no formulário para ajustar");
+      bt("↑", "so-completo", () => { if (!i) return; const ids = lista.map(x => x.id); [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; post("api/itens", { acao: "ordenar", ids }); }, "Subir");
+      bt("↓", "so-completo", () => { if (i === lista.length - 1) return; const ids = lista.map(x => x.id); [ids[i + 1], ids[i]] = [ids[i], ids[i + 1]]; post("api/itens", { acao: "ordenar", ids }); }, "Descer");
+      bt("✕", "so-completo", () => { if (confirm(`Apagar o item "${it.nome}"?`)) post("api/itens", { acao: "remover", id: it.id }); }, "Apagar item");
+      box.append(d);
+    });
+  }
+  function st(ok) { $("ctlSt").textContent = ok ? "conectado" : "sem servidor"; $("ctlSt").className = ok ? "" : "off"; }
+  async function ouve() {   // long-polling: a resposta chega quando algo muda (outra estação também)
+    for (;;) {
+      try {
+        const r = await fetch("api/estado?desde=" + versao, { cache: "no-store" });
+        if (!r.ok) throw new Error(r.status);
+        desenha(await r.json()); st(true);
+      } catch (e) { st(false); await new Promise(ok => setTimeout(ok, 2000)); }
+    }
+  }
+  aplicaEstacao();
+  ouve();
+})();
+</script></body></html>
