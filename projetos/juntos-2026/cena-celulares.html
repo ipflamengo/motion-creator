@@ -9,7 +9,7 @@
 <script src="../../temas/juntos-2026/tema.js"></script>
 <style>
 /* celular em traço de pincel: treme, ondas de som, risco de "silenciar" e um "zz" */
-.cel{left:1250px;top:250px;width:560px;height:620px;animation:m-sobe 1s .4s var(--e-entra) both}
+.cel{left:1250px;top:250px;width:560px;height:620px}
 .cel .treme{animation:cel-treme 8s linear infinite;transform-box:fill-box;transform-origin:center}
 .cel .ondas{animation:cel-ondas 8s linear infinite}
 .cel .risco{animation:cel-risco 8s ease-in-out infinite}
@@ -19,7 +19,7 @@
 @keyframes cel-risco{0%,24%{stroke-dashoffset:100}34%,88%{stroke-dashoffset:0}96%,100%{stroke-dashoffset:100}}
 @keyframes cel-zz{0%,36%{opacity:0;transform:translate(0,20px)}46%,84%{opacity:1;transform:none}92%,100%{opacity:0;transform:translate(10px,-20px)}}
 </style></head><body>
-<div id="stage"><div class="cena entra jt-pinta" id="cena"></div>
+<div id="stage"><div class="cena" id="cena"></div>
 <svg class="vis cel" viewBox="-280 -310 560 620" aria-hidden="true">
   <g class="treme" filter="url(#jt-aspero)"><rect x="-95" y="-200" width="190" height="400" rx="34" fill="rgba(7,11,17,.6)" stroke="var(--creme)" stroke-width="11"/>
     <line x1="-26" y1="-166" x2="26" y2="-166" stroke="var(--creme)" stroke-width="9" stroke-linecap="round"/>
@@ -44,7 +44,7 @@ M.cena({
 /* ==================================================== */
   montar(C) {
     const b = M.$("cena"), J = M.juntos;
-    b.append(J.kicker(C.kicker), M.linhas(M.el("h1", "t"), C.titulo), J.traco());
+    b.append(J.kicker(C.kicker), M.linhas(M.el("h1", "t"), C.titulo, false), J.traco());
     if (C.texto) b.append(M.el("p", "x", C.texto));
     J.caber(b, 900, 230);     // letra menor se o texto não couber (até a altura da contagem no canto)
   }

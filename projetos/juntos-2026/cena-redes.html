@@ -34,11 +34,11 @@
 .cor{position:absolute;bottom:60px;color:var(--creme);animation:rd-cor linear infinite}
 @keyframes rd-cor{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-700px) scale(1.1) rotate(var(--r,12deg));opacity:0}}
 .qr{position:absolute;z-index:5;left:1290px;top:270px;width:470px;padding:34px;background:var(--creme);border-radius:28px;color:#0B1219;text-align:center;animation:m-sobe 1s .5s var(--e-entra) both;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.qr img{width:100%;height:402px;object-fit:contain;display:block}
+.qr img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
 .qr p{font:700 30px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-top:20px}
 </style></head><body>
 <div id="stage">
-<div class="cena entra jt-pinta" id="cena"></div>
+<div class="cena" id="cena"></div>
 <div id="vis" class="vis" style="left:0;top:0"></div>
 </div>
 <script>

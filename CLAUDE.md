@@ -6,7 +6,7 @@ Motions HTML 1920×1080 (OBS/Holyrics). Leia `docs/arquitetura.md` antes de muda
 - Toda tela/cena declara `campos` (schema) uma vez; não duplique padrões no painel nem em outro lugar.
 - Tempo: use `M.depois`, `M.cada`, `M.agora`, `M.tempo`. Nunca `setTimeout`/`setInterval`/`Date.now()`/`requestAnimationFrame` direto (quebra a exportação `?render=1`).
 - Aleatoriedade: posições calculadas/determinísticas, sem `Math.random`.
-- Anime só `transform`/`opacity`; easings `--e-entra`, `--e-move`, `--e-sai`.
+- Prefira animar `transform`/`opacity` (easings `--e-entra`, `--e-move`, `--e-sai`). Recorte (`clip-path`, ex.: revelação "pintada") e `filter` (desfoque, brilho) são permitidos quando o desenho pede: o render posiciona todas as animações CSS/WAAPI. Ao importar um projeto, preserve as animações originais.
 - Cenas: arquivo `cena-<id>.html`, `id` = nome sem `cena-`; visual da direita em `.vis` centrado em `--vis-x/--vis-y`; registre em `projeto.js`.
 - Texto da interface e comentários em português do Brasil. Versículos sempre com livro, capítulo, versículo e versão.
 - Não altere `D:\Documentos\juntos-2026` (projeto de referência, fora deste repositório).

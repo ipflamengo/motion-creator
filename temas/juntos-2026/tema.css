@@ -74,56 +74,64 @@
 @keyframes jt-grao{0%{transform:translate(0,0)}20%{transform:translate(-60px,40px)}40%{transform:translate(50px,-70px)}60%{transform:translate(-90px,-30px)}80%{transform:translate(70px,80px)}100%{transform:translate(0,0)}}
 .jt-vinheta{background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(0,0,0,.7) 100%)}
 
-/* --------------------- PINTAR (revelação da esquerda para a direita) ---------------------
-   Só transform: a moldura (.jt-wipe, overflow hidden) entra da esquerda enquanto o conteúdo
-   faz o movimento contrário e fica parado no lugar — o traço "é pintado". Duração e atraso por
-   variável (--d, --dl). Anima quando um ancestral tem .jt-pinta (recoloque a classe para repetir). */
-.jt-wipe{display:inline-block;overflow:hidden;vertical-align:top;padding:.18em .35em .22em .1em;margin:-.18em -.35em -.22em -.1em}
-.jt-wipe>*{display:block}
-.jt-pinta .jt-wipe{animation:jt-wipe-a var(--d,1s) var(--dl,0s) cubic-bezier(.6,0,.3,1) both}
-.jt-pinta .jt-wipe>*{animation:jt-wipe-b var(--d,1s) var(--dl,0s) cubic-bezier(.6,0,.3,1) both}
-@keyframes jt-wipe-a{from{transform:translateX(-101%)}to{transform:none}}
-@keyframes jt-wipe-b{from{transform:translateX(101%)}to{transform:none}}
+/* --------------- ANIMAÇÕES DO CONVITE (iguais às do projeto original) ---------------
+   pintar: o traço é revelado da esquerda para a direita (recorte); revelar: título sai de trás
+   de uma máscara, de baixo para cima. O render (?render=1) posiciona todas as animações CSS,
+   então recorte e desfoque também entram na exportação em vídeo. */
+@keyframes jt-pinta{from{clip-path:inset(-20% 100% -20% -5%)}to{clip-path:inset(-20% -5% -20% -5%)}}
+@keyframes jt-sobe{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes jt-sai{to{opacity:0;transform:translateY(-34px)}}
+@keyframes jt-revela{from{transform:translateY(115%);clip-path:inset(-15% -5% 100% -5%)}to{transform:none;clip-path:inset(-15% -5% -15% -5%)}}
 
 /* ------------------------- LETREIRO "JUNTOS 2026" ------------------------- */
 .jt-letreiro{position:relative;width:900px;height:560px}
-.jt-letreiro .peca{position:absolute;box-sizing:content-box;padding:30px;margin:-30px}   /* folga para as pontas do pincel */
-.jt-letreiro .peca>svg{width:100%;height:100%;overflow:visible;color:var(--creme)}
-.jt-letreiro .peca.traco>svg,.jt-letreiro .peca.ano>svg{color:var(--ambar)}
-.jt-letreiro .lt-juntos,.jt-letreiro .lt-ano{font-family:var(--pincel);font-weight:400;line-height:1;white-space:nowrap;display:block}
-.jt-letreiro .lt-juntos{font-size:238px;color:var(--creme)}
-.jt-letreiro .lt-ano{font-size:158px;color:var(--ambar)}
-.jt-letreiro .gira{position:absolute;transform:rotate(-7deg);transform-origin:0 50%}
-.jt-letreiro .artista{position:absolute;left:0;right:0;top:478px;display:flex;align-items:center;justify-content:center;gap:34px;
+.jt-letreiro .lt-juntos,.jt-letreiro .lt-ano{position:absolute;font-family:var(--pincel);font-weight:400;line-height:1;white-space:nowrap}
+.jt-letreiro .lt-juntos{left:8px;top:18px;font-size:238px;color:var(--creme);transform:rotate(-7deg);transform-origin:0 50%}
+.jt-letreiro .lt-ano{left:350px;top:262px;font-size:158px;color:var(--ambar);transform:rotate(-7deg)}
+.jt-letreiro .lt-traco{position:absolute;left:95px;top:178px;width:770px;height:231px;color:var(--ambar);overflow:visible}
+/* desenho original vetorizado: a textura de pincel já vem no desenho, sem filtro nem rotação */
+.jt-letreiro.vetor .lt-juntos,.jt-letreiro.vetor .lt-ano,.jt-letreiro.vetor .lt-traco{filter:none;transform:none;overflow:visible}
+.jt-letreiro .lt-artista{position:absolute;left:0;right:0;top:478px;display:flex;align-items:center;justify-content:center;gap:34px;
   font:600 56px/1 var(--cond);letter-spacing:.32em;text-transform:uppercase;white-space:nowrap}
-.jt-letreiro .artista span{margin-right:-.32em}
-.jt-letreiro .artista i{display:block;width:90px;height:7px;background:var(--ambar);border-radius:4px;filter:url(#jt-aspero)}
+.jt-letreiro .lt-artista span{margin-right:-.32em}
+.jt-letreiro .lt-artista i{display:block;width:90px;height:7px;background:var(--ambar);border-radius:4px;filter:url(#jt-aspero)}
 .jt-letreiro img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
-.jt-letreiro.jt-pinta .artista{animation:m-sobe .9s 1.9s var(--e-entra) both}
-.jt-letreiro.jt-pinta img{animation:m-sobe 1.2s .2s var(--e-entra) both}
-/* fontes alternativas recebem o filtro de pincel seco; a fonte do convite já tem a textura */
-.jt-seco .lt-juntos,.jt-seco .lt-ano,.jt-seco .k{filter:url(#jt-seco)}
+/* entrada: o letreiro "é pintado" da esquerda para a direita */
+.jt-letreiro.pinta .lt-juntos{animation:jt-pinta 1.3s .1s cubic-bezier(.6,0,.3,1) both}
+.jt-letreiro.pinta .lt-traco{animation:jt-pinta .8s 1.05s cubic-bezier(.6,0,.3,1) both}
+.jt-letreiro.pinta .lt-ano{animation:jt-pinta 1s 1.3s cubic-bezier(.6,0,.3,1) both}
+.jt-letreiro.pinta .lt-artista{animation:jt-sobe .9s 1.9s cubic-bezier(.2,.8,.2,1) both}
+.jt-letreiro.pinta img{animation:jt-sobe 1.2s .2s cubic-bezier(.2,.8,.2,1) both}
+/* depois do flare do fim da contagem: pintado só quando o brilho baixou */
+.jt-letreiro.pinta-tarde .lt-juntos{animation-delay:.5s}.jt-letreiro.pinta-tarde .lt-traco{animation-delay:1.45s}
+.jt-letreiro.pinta-tarde .lt-ano{animation-delay:1.7s}.jt-letreiro.pinta-tarde .lt-artista{animation-delay:2.2s}
+/* fontes alternativas recebem o filtro de pincel seco; a fonte do convite (e o desenho) já têm a textura */
+.jt-seco .jt-letreiro:not(.vetor) .lt-juntos,.jt-seco .jt-letreiro:not(.vetor) .lt-ano,.jt-seco .k,.jt-seco .aspas,.jt-seco .n1 em{filter:url(#jt-seco)}
 /* mini letreiro no canto (cenas abertas sozinhas) */
 .jt-letreiro.mini{position:absolute;left:70px;top:40px;transform:scale(.3);transform-origin:0 0;z-index:6}
 
-/* ------------------------------ TEXTO ------------------------------ */
+/* ------------------------------ CENAS ------------------------------ */
 .cena{position:absolute;z-index:5;left:var(--cx,150px);top:var(--cy,290px);width:var(--cw,1050px)}
-.k{display:inline-block;font:400 72px/1.1 var(--pincel);color:var(--ambar);transform:rotate(-3deg);transform-origin:0 50%;margin-bottom:22px;padding-right:20px}
+.cena>*{animation:jt-sobe .9s cubic-bezier(.2,.8,.2,1) both}
+.cena>:nth-child(2){animation-delay:.14s}.cena>:nth-child(3){animation-delay:.28s}.cena>:nth-child(4){animation-delay:.42s}.cena>:nth-child(5){animation-delay:.56s}.cena>:nth-child(6){animation-delay:.7s}
+.k{font:400 72px/1.1 var(--pincel);color:var(--ambar);display:inline-block;transform:rotate(-3deg);transform-origin:0 50%;margin-bottom:22px;padding-right:20px}
 .t{font:700 132px/1 var(--cond);text-transform:uppercase;letter-spacing:.01em}
 .t.perfil{text-transform:none}
 .x{font:400 44px/1.45 var(--sans);margin-top:30px;max-width:980px;color:rgba(244,238,228,.88)}
 .v{position:relative;font:500 64px/1.38 var(--sans)}
 .r{display:flex;align-items:center;gap:22px;font:600 40px/1 var(--cond);letter-spacing:.22em;text-transform:uppercase;color:var(--ambar);margin-top:44px}
 .r:before{content:"";width:70px;height:6px;border-radius:3px;background:var(--ambar);filter:url(#jt-aspero)}
-.dest{color:var(--ambar)}
-.selo,.chip{display:inline-flex;align-items:center;gap:18px;margin-top:34px;padding:16px 34px;border:3px solid var(--ambar);border-radius:999px;font:600 40px/1 var(--sans);letter-spacing:.04em;color:var(--creme)}
-.jt-traco{display:block;width:520px;height:46px;margin-top:14px}
-.jt-traco svg{width:100%;height:100%;overflow:visible;color:var(--ambar)}
+.traco{display:block;width:520px;height:46px;color:var(--ambar);margin-top:14px;overflow:visible}
+.cena>.traco,.anima-traco{animation:jt-pinta .9s .5s cubic-bezier(.6,0,.3,1) both}
+/* o kicker em pincel é "pintado" como o letreiro; o título é revelado de baixo para cima */
+.cena>.k{animation:jt-pinta 1s cubic-bezier(.6,0,.3,1) both}
+.cena>.t{animation:jt-revela 1s .14s cubic-bezier(.2,.8,.2,1) both}
+/* saída da cena (avisada pela tela principal pouco antes da transição) */
+.saindo .cena{animation:jt-sai .45s cubic-bezier(.5,0,.75,0) both}
+.saindo .vis,.saindo #vis,.saindo .aspas{opacity:0!important;transition:opacity .45s}
 .vis{position:absolute;z-index:5}
-/* na entrada escalonada (.entra) o kicker e o traço são pintados e o título revelado por máscara */
-.entra>.k,.entra>.jt-traco,.entra>.t{animation:none}
-.entra>.t .ln>span{animation:m-revela 1s calc(.14s + var(--i,0) * .09s) var(--e-entra) both}
-.saindo .vis,.saindo .aspas{opacity:0!important;transition:opacity .45s}
+.dest{color:var(--ambar)}   /* palavras marcadas com *asteriscos* */
+.chip,.selo{display:inline-flex;align-items:center;gap:18px;margin-top:34px;padding:16px 34px;border:3px solid var(--ambar);border-radius:999px;font:600 40px/1 var(--sans);letter-spacing:.04em;color:var(--creme)}
 
 /* ------------------------------ TRANSIÇÕES ------------------------------ */
 #m-trans .jt-pincel{left:0;top:0;width:2600px;height:1080px;opacity:1;transform:translateX(-2700px)}
@@ -150,3 +158,5 @@
 
 /* ------------------------------ MODO LEVE ------------------------------ */
 .leve #m-trans .jt-flare>*{mix-blend-mode:normal}
+.leve .v span{animation-name:jt-pal-leve}
+@keyframes jt-pal-leve{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}

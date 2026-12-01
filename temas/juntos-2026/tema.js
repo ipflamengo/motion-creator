@@ -25,38 +25,20 @@
     (document.body || H).prepend(d);
   }
 
-  /* ---------- pintar (revelação só com transform; ver .jt-wipe no tema.css) ---------- */
-  /** envolve um elemento numa moldura que "pinta" da esquerda para a direita */
-  function wipe(conteudo, d, dl, tag) {
-    const w = M.el(tag || "span", "jt-wipe");
-    w.style.setProperty("--d", (d || 1) + "s"); w.style.setProperty("--dl", (dl || 0) + "s");
-    w.dataset.dl = dl || 0;
-    w.append(conteudo);
-    return w;
+  /* ---------- letreiro, traço e chamada (como no projeto original) ---------- */
+  /** recomeça a pintura do letreiro (tarde = depois do flare do fim da contagem) */
+  function repinta(el, tarde) {
+    el.classList.remove("pinta"); el.classList.toggle("pinta-tarde", !!tarde); void el.offsetWidth; el.classList.add("pinta");
   }
-  /** recomeça a pintura (opcional: atraso extra em s, ex.: depois de um flare) */
-  function repinta(el, extra) {
-    el.querySelectorAll(".jt-wipe").forEach(w => w.style.setProperty("--dl", ((+w.dataset.dl || 0) + (extra || 0)) + "s"));
-    const a = el.querySelector(".artista"); if (a) a.style.animationDelay = (1.9 + (extra || 0) * .75) + "s";
-    el.classList.remove("jt-pinta"); void el.offsetWidth; el.classList.add("jt-pinta");
+  /** traço de pincel do convite: "lt-traco" usa a curva na proporção real (letreiro); o resto é sublinhado esticado */
+  function traco(cls) {
+    const lt = cls === "lt-traco";
+    const s = M.svg("svg", { class: cls || "traco", viewBox: lt ? "0 0 1000 300" : "0 0 1000 80", preserveAspectRatio: lt ? "xMidYMid meet" : "none", "aria-hidden": "true" });
+    s.append(M.svg("path", { fill: "currentColor", "fill-rule": "evenodd", d: lt ? MK.swooshLetreiro || "" : MK.swoosh || "" }));
+    return s;
   }
-
-  /** traço de pincel do convite (sublinhado, esticado) */
-  function traco(cls, d, dl) {
-    const box = M.el("div", cls || "jt-traco");
-    const s = M.svg("svg", { viewBox: "0 0 1000 80", preserveAspectRatio: "none", "aria-hidden": "true" });
-    s.append(M.svg("path", { fill: "currentColor", "fill-rule": "evenodd", d: MK.swoosh || "" }));
-    const w = wipe(s, d || .9, dl == null ? .5 : dl);
-    w.style.width = "100%"; w.style.height = "100%";
-    box.append(w);
-    return box;
-  }
-  /** chamada em pincel ("kicker"), pintada ao entrar */
-  function kicker(txt, dl) {
-    const p = M.el("p", "k");
-    p.append(wipe(M.el("span", "", txt), 1, dl || 0));
-    return p;
-  }
+  /** chamada em pincel ("kicker") */
+  function kicker(txt) { return M.el("p", "k", txt); }
 
   /** letreiro "JUNTOS 2026": desenho original do convite (vetorizado) ou texto na fonte escolhida */
   function letreiro(C) {
@@ -64,28 +46,18 @@
     if (C.letreiroImagem) { const i = new Image(); i.src = M.url(C.letreiroImagem); i.alt = `${C.nome} ${C.ano}`; d.append(i); return d; }
     const V = window.LETREIRO_VETOR;
     if (V && !C.fonteLetreiro && String(C.nome).trim().toUpperCase() === "JUNTOS" && String(C.ano).trim() === "2026") {
-      d.setAttribute("role", "img"); d.setAttribute("aria-label", "JUNTOS 2026");
-      [["juntos", 1.3, .1], ["traco", .8, 1.05], ["ano", 1, 1.3]].forEach(([k, dur, dl]) => {
-        const p = V[k], s = M.svg("svg", { viewBox: p.vb, "aria-hidden": "true" });
+      d.classList.add("vetor"); d.setAttribute("role", "img"); d.setAttribute("aria-label", "JUNTOS 2026");
+      ["juntos", "traco", "ano"].forEach(k => {
+        const p = V[k], s = M.svg("svg", { class: k === "traco" ? "lt-traco" : "lt-" + k, viewBox: p.vb, "aria-hidden": "true" });
+        s.style.cssText = `left:${p.pos[0]}px;top:${p.pos[1]}px;width:${p.pos[2]}px;height:${p.pos[3]}px`;
         s.append(M.svg("path", { fill: "currentColor", "fill-rule": "evenodd", d: p.d }));
-        const w = wipe(s, dur, dl, "div"); w.classList.add("peca", k);
-        w.style.cssText += `;left:${p.pos[0]}px;top:${p.pos[1]}px;width:${p.pos[2]}px;height:${p.pos[3]}px`;
-        d.append(w);
+        d.append(s);
       });
-    } else {
-      const j = M.el("div", "gira"); j.style.cssText = "left:8px;top:18px";
-      j.append(wipe(M.el("span", "lt-juntos", C.nome), 1.3, .1));
-      const t = M.el("div", "peca traco"); t.style.cssText = "left:95px;top:178px;width:770px;height:231px";
-      const s = M.svg("svg", { viewBox: "0 0 1000 300", preserveAspectRatio: "xMidYMid meet", "aria-hidden": "true" });
-      s.append(M.svg("path", { fill: "currentColor", "fill-rule": "evenodd", d: MK.swooshLetreiro || "" }));
-      const tw = wipe(s, .8, 1.05, "div"); tw.style.width = "100%"; tw.style.height = "100%"; t.append(tw);
-      const a = M.el("div", "gira"); a.style.cssText = "left:350px;top:262px";
-      a.append(wipe(M.el("span", "lt-ano", C.ano), 1, 1.3));
-      d.append(j, t, a);
-    }
-    if (C.artista) { const a = M.el("div", "artista"); a.append(M.el("i"), M.el("span", "", C.artista), M.el("i")); d.append(a); }
+    } else d.append(M.el("div", "lt-juntos", C.nome), traco("lt-traco"), M.el("div", "lt-ano", C.ano));
+    if (C.artista) { const a = M.el("div", "lt-artista"); a.append(M.el("i"), M.el("span", "", C.artista), M.el("i")); d.append(a); }
     return d;
   }
+
 
   /** palavras de um texto, com *destaque* entre asteriscos: "com *ações de graças*," */
   function palavras(t) {
@@ -106,8 +78,7 @@
     if (!els.length) return () => {};
     const base = els.map(e => parseFloat(getComputedStyle(e).fontSize)), topo0 = box.style.top, T = els.map(e => e.matches(".t"));
     const fundo = () => box.offsetTop + Math.max(0, ...[...box.children].filter(c => c.offsetTop != null).map(c => c.offsetTop + c.offsetHeight));
-    // (a chamada em pincel tem a folga da moldura de pintar: tolera alguns px a mais)
-    const fora = () => fundo() > limite || els.some(e => e.scrollWidth > e.clientWidth + (e.matches(".k") ? 40 : 2));
+    const fora = () => fundo() > limite || els.some(e => e.scrollWidth > e.clientWidth + 2);
     const roda = () => {
       box.style.top = topo0; els.forEach((e, i) => e.style.fontSize = base[i] + "px");
       if (topoMin != null && fundo() > limite) box.style.top = Math.max(topoMin, box.offsetTop - (fundo() - limite)) + "px";
@@ -267,7 +238,7 @@
       if (C.vinheta) bg.append(M.el("div", "jt-vinheta"));
       return {};
     },
-    marcaMini(C) { const l = letreiro(C); l.classList.add("mini", "so-sozinho", "jt-pinta"); return l; },
+    marcaMini(C) { const l = letreiro(C); l.classList.add("mini", "so-sozinho"); return l; },
     transicoes: {
       /** pincelada âmbar que atravessa a tela (alterna o lado a cada troca) */
       pincel(o, dur, meio) {
@@ -296,5 +267,5 @@
     flare(o, dur * 1000, meio, true, pico);
   }
 
-  M.juntos = { letreiro, traco, kicker, wipe, repinta, palavras, caber, tempo, flareFinal, filtros };
+  M.juntos = { letreiro, traco, kicker, repinta, palavras, caber, tempo, flareFinal, filtros };
 })();

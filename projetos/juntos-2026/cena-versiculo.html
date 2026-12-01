@@ -9,21 +9,20 @@
 <script src="../../temas/juntos-2026/tema.js"></script>
 <style>
 .cena{--cw:1560px;--cy:270px}
-.v{max-width:1500px}
-.entra>.v{animation:none}
-.v span{display:inline-block;opacity:0;animation:vs-pal .7s var(--e-entra) forwards}
-@keyframes vs-pal{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-/* palavras em destaque: âmbar, com um brilho que acende depois que a palavra aparece */
-.v span.dest{color:var(--ambar)}
-.v span.dest:after{content:attr(data-w);position:absolute;left:0;top:0;color:var(--ambar-claro);text-shadow:0 0 30px rgba(242,163,58,.8);opacity:0;animation:vs-acende 1.6s ease-out forwards;animation-delay:inherit}
-.v span{position:relative}
-@keyframes vs-acende{0%,40%{opacity:0}60%{opacity:.9}100%{opacity:.3}}
-.aspas{position:absolute;z-index:3;right:300px;top:110px;font:400 720px/1 var(--pincel);color:var(--ambar);opacity:.12;transform:rotate(-8deg);animation:vs-aspas 1.6s .2s var(--e-entra) both}
+.v{font:500 64px/1.38 var(--sans);max-width:1500px}
+.v span{display:inline-block;opacity:0;animation:vs-pal .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes vs-pal{from{opacity:0;transform:translateY(24px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.cena>.v{animation:none}
+.aspas{position:absolute;z-index:3;right:300px;top:110px;font:400 720px/1 var(--pincel);color:var(--ambar);opacity:.12;transform:rotate(-8deg);animation:vs-aspas 1.6s .2s cubic-bezier(.2,.8,.2,1) both}
 @keyframes vs-aspas{from{opacity:0;transform:rotate(-8deg) translateY(60px) scale(.9)}to{opacity:.12;transform:rotate(-8deg)}}
+/* palavras em destaque: âmbar, com um brilho que acende depois que a palavra aparece */
+.v span.dest{color:var(--ambar);animation:vs-pal .7s cubic-bezier(.2,.8,.2,1) forwards,vs-acende 1.6s ease-out forwards}
+@keyframes vs-acende{0%,40%{text-shadow:none}60%{text-shadow:0 0 34px rgba(242,163,58,.75)}100%{text-shadow:0 0 18px rgba(242,163,58,.25)}}
+.leve .v span{animation-name:jt-pal-leve}
 </style></head><body>
 <div id="stage">
 <div class="aspas" aria-hidden="true">”</div>
-<div class="cena entra jt-pinta" id="cena"></div>
+<div class="cena" id="cena"></div>
 </div>
 <script>
 /* ============ EDITE AQUI (ou pelo painel) ============
@@ -45,8 +44,8 @@ M.cena({
     const v = M.el("blockquote", "v");
     J.palavras(C.versiculo).forEach(({ w, dest }, i, a) => {
       const s = M.el("span", dest ? "dest" : "", w);
-      if (dest) s.dataset.w = w;
-      s.style.animationDelay = (.5 + i * C.ritmo).toFixed(2) + "s";
+      const t = (.5 + i * C.ritmo).toFixed(2) + "s";
+      s.style.animationDelay = dest ? `${t},${t}` : t;
       v.append(s); if (i < a.length - 1) v.append(" ");
     });
     const r = M.el("p", "r", C.ref); r.style.animationDelay = (.7 + v.children.length * C.ritmo).toFixed(2) + "s";

@@ -13,19 +13,20 @@
 .slides{position:absolute;z-index:6;left:var(--sx,150px);top:var(--sy,290px);width:var(--sw,880px);height:640px}
 .slide{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;transition:opacity .6s}
 .slide.on{opacity:1}
-.slide.on>*{animation:m-sobe .9s var(--e-entra) both}
+.slide.on>*{animation:jt-sobe .9s cubic-bezier(.2,.8,.2,1) both}
 .slide.on>:nth-child(2){animation-delay:.14s}.slide.on>:nth-child(3){animation-delay:.28s}.slide.on>:nth-child(4){animation-delay:.42s}
-.slide.on>.k,.slide.on>.jt-traco,.slide.on>.t{animation:none}
-.slide.on>.t .ln>span{animation:m-revela 1s calc(.14s + var(--i,0) * .09s) var(--e-entra) both}
+.slide.on>.traco{animation:jt-pinta .9s .45s cubic-bezier(.6,0,.3,1) both}
+.slide.on>.k{animation:jt-pinta 1s cubic-bezier(.6,0,.3,1) both}
+.slide.on>.t{animation:jt-revela 1s .14s cubic-bezier(.2,.8,.2,1) both}
 /* o slide atual sai primeiro; só depois o próximo entra */
-.slide.sai{animation:m-sai .5s var(--e-sai) both}
+.slide.sai{animation:jt-sai .5s cubic-bezier(.5,0,.75,0) both}
 .t{font-size:118px}
 .x{font-size:42px}
 .v{font:500 58px/1.4 var(--sans)}
 .r{font-size:38px;margin-top:40px}
 .pontos{position:absolute;z-index:6;left:var(--sx,150px);bottom:110px;display:flex;gap:14px}
-.pontos i{width:90px;height:6px;border-radius:3px;background:rgba(244,238,228,.25);transform:scaleX(.5);transform-origin:0 50%;transition:background .4s,transform .4s}
-.pontos i.on{background:var(--ambar);transform:none}
+.pontos i{width:46px;height:6px;border-radius:3px;background:rgba(244,238,228,.25);transition:background .4s,width .4s}
+.pontos i.on{background:var(--ambar);width:90px}
 .intro .slides,.intro .pontos{opacity:0}
 .slides,.pontos{transition:opacity .8s}
 </style></head><body>
@@ -74,7 +75,7 @@ M.tela({
 /* ================================================================================== */
   montar(C) {
     const $ = M.$, st = $("stage"), J = M.juntos, el = M.el, lt = $("lt");
-    const LT = J.letreiro(C); LT.classList.add("jt-pinta"); lt.append(LT);
+    const LT = J.letreiro(C); LT.classList.add("pinta"); lt.append(LT);
     const pl = M.pos(C.posLetreiro, [975, 250, .9]);
     if (C.posSlides) { const p = String(C.posSlides).split(",").map(Number); if (!isNaN(p[0])) st.style.setProperty("--sx", p[0] + "px"); if (!isNaN(p[1])) st.style.setProperty("--sy", p[1] + "px"); if (p[2]) st.style.setProperty("--sw", p[2] + "px"); }
 
@@ -87,7 +88,7 @@ M.tela({
         d.append(v, el("p", "r", s.ref || ""));
       } else {
         const t = el("h1", "t" + (String(s.titulo || "").startsWith("@") ? " perfil" : ""));
-        M.linhas(t, s.titulo || ""); d.append(t, J.traco());
+        M.linhas(t, s.titulo || "", false); d.append(t, J.traco());
         if (s.texto) d.append(el("p", "x", s.texto));
       }
       box.append(d); J.caber(d, 640); return d;
@@ -97,7 +98,7 @@ M.tela({
 
     let i = -1, roda = null, pausado = false, rodando = false, tIntro = null;
     const show = n => {
-      nodes.forEach((d, j) => { const on = j === n; d.classList.toggle("on", on); if (on) { d.classList.remove("sai"); J.repinta(d); } });
+      nodes.forEach((d, j) => { const on = j === n; d.classList.toggle("on", on); if (on) d.classList.remove("sai"); });
       pts.forEach((p, j) => p.classList.toggle("on", j === n));
     };
     function prox() {

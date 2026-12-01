@@ -111,7 +111,7 @@ Blocos `.bloco` são posicionados por `M.poe(el, [x, y, escala, opacidade])` e a
 ## Convenções visuais (tema IPF)
 
 - Área segura: texto começa em `x = 150px` (`--seg-x`); o visual da direita fica centrado em `--vis-x/--vis-y` (1450, 540), sobre a arte geométrica.
-- Animações só em `transform` e `opacity`. Entradas `--e-entra`, deslocamentos `--e-move`, saídas `--e-sai`. Escalonamento de 0,12 s.
+- Animações preferencialmente em `transform` e `opacity`; `clip-path` e `filter` animados também funcionam (inclusive na exportação) quando o desenho pede. Entradas `--e-entra`, deslocamentos `--e-move`, saídas `--e-sai`. Escalonamento de 0,12 s.
 - Títulos revelados por máscara (`M.linhas` + `.revela`); versículos com aspas em trigo e referência em caixa alta.
 - Cores: Azul Noite (fundo), Azul IPF (formas), Verde Broto (destaque), Branco Osso (texto), Trigo (acento raro).
 - Versículos sempre com livro, capítulo, versículo e versão.
