@@ -1,0 +1,3 @@
+Juntos Pincel (JuntosPincel.ttf): fonte de pincel do convite do Juntos 2026, recortada/desenhada a partir da arte
+(J, N, T, S, 2, 0, 6, "u" e "o" vieram da arte; o resto foi desenhado no mesmo pincel). Uso do evento.
+Kaushan Script, Permanent Marker, Oswald e Montserrat: Google Fonts, licença SIL Open Font License 1.1 (https://openfontlicense.org).

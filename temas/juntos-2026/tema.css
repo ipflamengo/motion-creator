@@ -1,0 +1,152 @@
+/* =====================================================================
+   TEMA JUNTOS 2026 — show de adoração e gratidão (convite da Carla Cipriano)
+   Tokens, tipografia, fundo de palco (luzes, feixes, névoa, granulado),
+   letreiro "JUNTOS 2026", componentes de texto e transições.
+   Mude as cores aqui e todos os motions que usam o tema acompanham
+   (corAcento / corTexto / corFundo também podem ser trocadas pelo painel).
+   ===================================================================== */
+
+@font-face{font-family:'Juntos Pincel';font-display:block;src:url(fontes/JuntosPincel.ttf) format('truetype')}
+@font-face{font-family:'Kaushan Script';font-display:block;src:local('Kaushan Script'),url(fontes/KaushanScript-Regular.ttf) format('truetype')}
+@font-face{font-family:'Permanent Marker';font-display:block;src:local('Permanent Marker'),url(fontes/PermanentMarker-Regular.ttf) format('truetype')}
+@font-face{font-family:'Oswald';font-weight:200 700;font-display:block;src:url(fontes/Oswald.ttf) format('truetype')}
+@font-face{font-family:'Montserrat';font-weight:100 900;font-display:block;src:url(fontes/Montserrat.ttf) format('truetype')}
+
+:root{
+  /* paleta do convite */
+  --jt-fundo:#070B11;       /* azul quase preto */
+  --noite:#0E1823;
+  --ambar:#F2A33A;          /* laranja/âmbar do "2026" e dos traços */
+  --ambar-claro:#FFC872;
+  --brasa:#C9661A;
+  --creme:#F4EEE4;          /* branco quente do "JUNTOS" */
+  --nevoa:#B9C0C7;
+  --pincel:'Juntos Pincel','Kaushan Script',cursive;    /* pincel do convite */
+  --cond:'Oswald','Arial Narrow',Arial,sans-serif;          /* nomes, títulos */
+  --sans:'Montserrat',Arial,sans-serif;                     /* textos, data, local */
+
+  /* mapeamento para os tokens do core */
+  --fundo:var(--jt-fundo); --texto:var(--creme); --destaque:var(--ambar); --apoio:var(--noite);
+  --f-titulo:var(--cond); --f-corpo:var(--sans); --f-citacao:var(--sans);
+  --vis-x:1540px; --vis-y:510px;
+}
+
+/* ------------------------------ FUNDO ------------------------------ */
+.jt-base,.jt-midia,.jt-veu,.jt-glow-a,.jt-glow-b,.jt-vinheta{position:absolute;top:0;right:0;bottom:0;left:0}
+.jt-base{background:
+  radial-gradient(1100px 900px at 8% 60%,rgba(201,102,26,.30),transparent 62%),
+  radial-gradient(900px 700px at 88% 6%,rgba(46,78,110,.38),transparent 66%),
+  linear-gradient(180deg,#0B1219,#05080C)}
+.jt-midia{background-size:cover;background-position:var(--jt-pos,center);opacity:var(--jt-op,.45);filter:blur(var(--jt-blur,0px));
+  transform:scale(1.05);animation:jt-kb calc(30s/var(--vel)) ease-in-out infinite alternate;width:100%;height:100%;object-fit:cover;object-position:var(--jt-pos,center)}
+@keyframes jt-kb{to{transform:scale(1.13) translate(-1.2%,-1%)}}
+.jt-veu{background:linear-gradient(90deg,rgba(7,11,17,var(--jt-veu)) 0%,rgba(7,11,17,calc(var(--jt-veu)*.6)) 50%,rgba(7,11,17,calc(var(--jt-veu)*.3)) 100%)}
+.jt-veu.radial{background:radial-gradient(ellipse at 50% 55%,rgba(7,11,17,calc(var(--jt-veu)*.35)),rgba(7,11,17,var(--jt-veu)) 85%)}
+.jt-glow-a{background:radial-gradient(760px 1100px at -4% 52%,rgba(242,163,58,.55),rgba(201,102,26,.18) 45%,transparent 72%);opacity:var(--jt-brilho);
+  animation:jt-respira calc(7s/var(--vel)) ease-in-out infinite alternate}
+.jt-glow-b{background:radial-gradient(640px 520px at 104% 96%,rgba(242,163,58,.32),transparent 70%);opacity:var(--jt-brilho);
+  animation:jt-respira calc(9s/var(--vel)) ease-in-out infinite alternate-reverse}
+@keyframes jt-respira{from{opacity:calc(var(--jt-brilho)*.55)}to{opacity:var(--jt-brilho)}}
+/* feixes de luz de palco */
+.jt-feixe{position:absolute;top:-80px;width:1400px;height:1500px;margin-left:-700px;transform-origin:50% 0;
+  background:conic-gradient(from 166deg at 50% 0%,transparent 0deg,rgba(255,206,130,.10) 6deg,rgba(255,226,180,.24) 13deg,rgba(255,206,130,.10) 20deg,transparent 28deg);
+  -webkit-mask-image:linear-gradient(#000 10%,transparent 80%);mask-image:linear-gradient(#000 10%,transparent 80%);
+  animation:jt-balanca calc(var(--d,14s)/var(--vel)) ease-in-out infinite alternate;will-change:transform}
+@keyframes jt-balanca{from{transform:rotate(var(--a1,-16deg))}to{transform:rotate(var(--a2,16deg))}}
+/* luzes desfocadas (bokeh) */
+.jt-bokeh{position:absolute;top:0;right:0;bottom:0;left:0}
+.jt-bokeh i{position:absolute;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,224,170,.95) 0%,rgba(242,163,58,.55) 32%,rgba(242,163,58,.12) 55%,rgba(242,163,58,0) 70%);
+  animation:jt-flutua calc(var(--d,24s)/var(--vel)) ease-in-out infinite alternate,jt-pisca calc(var(--p,5s)/var(--vel)) ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes jt-flutua{to{transform:translate(var(--dx,40px),var(--dy,-60px))}}
+@keyframes jt-pisca{from{opacity:var(--o1,.25)}to{opacity:var(--o2,.85)}}
+/* coluna de refletores na lateral, como no convite */
+.jt-luzes i{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;
+  background:radial-gradient(circle,#FFF4DC 0%,rgba(255,200,114,.9) 18%,rgba(242,163,58,.35) 42%,rgba(242,163,58,0) 68%);
+  animation:jt-chase calc(3.2s/var(--vel)) ease-in-out infinite}
+@keyframes jt-chase{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.06)}}
+.jt-fumaca{position:absolute;top:-120px;bottom:-120px;left:-400px;right:-400px;opacity:var(--jt-fum);will-change:transform;
+  animation:jt-fum calc(60s/var(--vel)) ease-in-out infinite alternate}
+@keyframes jt-fum{from{transform:translateX(-260px)}to{transform:translateX(260px)}}
+.jt-grao{position:absolute;top:-200px;bottom:-200px;left:-200px;right:-200px;opacity:var(--jt-grao);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+  animation:jt-grao .7s steps(5) infinite}
+@keyframes jt-grao{0%{transform:translate(0,0)}20%{transform:translate(-60px,40px)}40%{transform:translate(50px,-70px)}60%{transform:translate(-90px,-30px)}80%{transform:translate(70px,80px)}100%{transform:translate(0,0)}}
+.jt-vinheta{background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(0,0,0,.7) 100%)}
+
+/* --------------------- PINTAR (revelação da esquerda para a direita) ---------------------
+   Só transform: a moldura (.jt-wipe, overflow hidden) entra da esquerda enquanto o conteúdo
+   faz o movimento contrário e fica parado no lugar — o traço "é pintado". Duração e atraso por
+   variável (--d, --dl). Anima quando um ancestral tem .jt-pinta (recoloque a classe para repetir). */
+.jt-wipe{display:inline-block;overflow:hidden;vertical-align:top;padding:.18em .35em .22em .1em;margin:-.18em -.35em -.22em -.1em}
+.jt-wipe>*{display:block}
+.jt-pinta .jt-wipe{animation:jt-wipe-a var(--d,1s) var(--dl,0s) cubic-bezier(.6,0,.3,1) both}
+.jt-pinta .jt-wipe>*{animation:jt-wipe-b var(--d,1s) var(--dl,0s) cubic-bezier(.6,0,.3,1) both}
+@keyframes jt-wipe-a{from{transform:translateX(-101%)}to{transform:none}}
+@keyframes jt-wipe-b{from{transform:translateX(101%)}to{transform:none}}
+
+/* ------------------------- LETREIRO "JUNTOS 2026" ------------------------- */
+.jt-letreiro{position:relative;width:900px;height:560px}
+.jt-letreiro .peca{position:absolute;box-sizing:content-box;padding:30px;margin:-30px}   /* folga para as pontas do pincel */
+.jt-letreiro .peca>svg{width:100%;height:100%;overflow:visible;color:var(--creme)}
+.jt-letreiro .peca.traco>svg,.jt-letreiro .peca.ano>svg{color:var(--ambar)}
+.jt-letreiro .lt-juntos,.jt-letreiro .lt-ano{font-family:var(--pincel);font-weight:400;line-height:1;white-space:nowrap;display:block}
+.jt-letreiro .lt-juntos{font-size:238px;color:var(--creme)}
+.jt-letreiro .lt-ano{font-size:158px;color:var(--ambar)}
+.jt-letreiro .gira{position:absolute;transform:rotate(-7deg);transform-origin:0 50%}
+.jt-letreiro .artista{position:absolute;left:0;right:0;top:478px;display:flex;align-items:center;justify-content:center;gap:34px;
+  font:600 56px/1 var(--cond);letter-spacing:.32em;text-transform:uppercase;white-space:nowrap}
+.jt-letreiro .artista span{margin-right:-.32em}
+.jt-letreiro .artista i{display:block;width:90px;height:7px;background:var(--ambar);border-radius:4px;filter:url(#jt-aspero)}
+.jt-letreiro img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
+.jt-letreiro.jt-pinta .artista{animation:m-sobe .9s 1.9s var(--e-entra) both}
+.jt-letreiro.jt-pinta img{animation:m-sobe 1.2s .2s var(--e-entra) both}
+/* fontes alternativas recebem o filtro de pincel seco; a fonte do convite já tem a textura */
+.jt-seco .lt-juntos,.jt-seco .lt-ano,.jt-seco .k{filter:url(#jt-seco)}
+/* mini letreiro no canto (cenas abertas sozinhas) */
+.jt-letreiro.mini{position:absolute;left:70px;top:40px;transform:scale(.3);transform-origin:0 0;z-index:6}
+
+/* ------------------------------ TEXTO ------------------------------ */
+.cena{position:absolute;z-index:5;left:var(--cx,150px);top:var(--cy,290px);width:var(--cw,1050px)}
+.k{display:inline-block;font:400 72px/1.1 var(--pincel);color:var(--ambar);transform:rotate(-3deg);transform-origin:0 50%;margin-bottom:22px;padding-right:20px}
+.t{font:700 132px/1 var(--cond);text-transform:uppercase;letter-spacing:.01em}
+.t.perfil{text-transform:none}
+.x{font:400 44px/1.45 var(--sans);margin-top:30px;max-width:980px;color:rgba(244,238,228,.88)}
+.v{position:relative;font:500 64px/1.38 var(--sans)}
+.r{display:flex;align-items:center;gap:22px;font:600 40px/1 var(--cond);letter-spacing:.22em;text-transform:uppercase;color:var(--ambar);margin-top:44px}
+.r:before{content:"";width:70px;height:6px;border-radius:3px;background:var(--ambar);filter:url(#jt-aspero)}
+.dest{color:var(--ambar)}
+.selo,.chip{display:inline-flex;align-items:center;gap:18px;margin-top:34px;padding:16px 34px;border:3px solid var(--ambar);border-radius:999px;font:600 40px/1 var(--sans);letter-spacing:.04em;color:var(--creme)}
+.jt-traco{display:block;width:520px;height:46px;margin-top:14px}
+.jt-traco svg{width:100%;height:100%;overflow:visible;color:var(--ambar)}
+.vis{position:absolute;z-index:5}
+/* na entrada escalonada (.entra) o kicker e o traço são pintados e o título revelado por máscara */
+.entra>.k,.entra>.jt-traco,.entra>.t{animation:none}
+.entra>.t .ln>span{animation:m-revela 1s calc(.14s + var(--i,0) * .09s) var(--e-entra) both}
+.saindo .vis,.saindo .aspas{opacity:0!important;transition:opacity .45s}
+
+/* ------------------------------ TRANSIÇÕES ------------------------------ */
+#m-trans .jt-pincel{left:0;top:0;width:2600px;height:1080px;opacity:1;transform:translateX(-2700px)}
+#m-trans .jt-flare{top:0;right:0;bottom:0;left:0;overflow:hidden;opacity:1}
+#m-trans .jt-flare>*{position:absolute;left:960px;top:540px;opacity:0;pointer-events:none;will-change:transform,opacity}
+#m-trans .fl-bloom{width:3400px;height:3400px;margin:-1700px 0 0 -1700px;border-radius:50%;mix-blend-mode:screen;
+  background:radial-gradient(circle,#FFFDF6 0%,#FFF4DE 9%,rgba(255,226,170,.97) 19%,rgba(255,200,114,.88) 30%,rgba(242,163,58,.68) 43%,rgba(222,128,40,.42) 57%,rgba(201,102,26,.2) 72%,rgba(201,102,26,.07) 86%,rgba(201,102,26,0) 100%)}
+#m-trans .fl-raios{width:2600px;height:2600px;margin:-1300px 0 0 -1300px;border-radius:50%;mix-blend-mode:screen;
+  background:repeating-conic-gradient(from 3deg,rgba(255,226,170,0) 0deg,rgba(255,226,170,.55) 1.4deg,rgba(255,226,170,0) 3.2deg,rgba(255,226,170,0) 13deg),
+             repeating-conic-gradient(from 0deg,rgba(242,163,58,0) 0deg,rgba(242,163,58,.4) 2deg,rgba(242,163,58,0) 4.5deg,rgba(242,163,58,0) 7.3deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.55) 18%,transparent 58%);mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.55) 18%,transparent 58%)}
+#m-trans .fl-risco{width:3800px;height:90px;margin:-45px 0 0 -1900px;mix-blend-mode:screen;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(255,252,240,1) 0%,rgba(255,216,150,.9) 7%,rgba(242,163,58,.45) 26%,rgba(242,163,58,0) 68%)}
+#m-trans .fl-fio{width:3800px;height:4px;margin:-2px 0 0 -1900px;mix-blend-mode:screen;
+  background:linear-gradient(90deg,transparent,rgba(242,163,58,.5) 22%,rgba(255,236,200,.95) 45%,#fff 50%,rgba(255,236,200,.95) 55%,rgba(242,163,58,.5) 78%,transparent)}
+#m-trans .fl-frio{width:2600px;height:2px;margin:-1px 0 0 -1300px;mix-blend-mode:screen;
+  background:linear-gradient(90deg,transparent,rgba(140,190,230,.45) 30%,rgba(200,230,255,.7) 50%,rgba(140,190,230,.45) 70%,transparent)}
+#m-trans .fl-nucleo{width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;mix-blend-mode:screen;
+  background:radial-gradient(circle,#fff 0%,#FFF3DA 14%,rgba(255,200,114,.8) 30%,rgba(242,163,58,.25) 52%,rgba(242,163,58,0) 70%)}
+#m-trans .fl-halo{width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;mix-blend-mode:screen;
+  background:radial-gradient(circle,transparent 56%,rgba(255,214,150,.38) 62%,rgba(242,163,58,.16) 66%,transparent 71%)}
+#m-trans .fl-fantasma{border-radius:50%;mix-blend-mode:screen}
+#m-trans .fl-faisca{border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,#FFF8E6 0%,#FFC872 40%,rgba(242,163,58,0) 72%)}
+
+/* ------------------------------ MODO LEVE ------------------------------ */
+.leve #m-trans .jt-flare>*{mix-blend-mode:normal}

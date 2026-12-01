@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Juntos 2026 — silencie o celular</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/juntos-2026/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/juntos-2026/marca.js"></script>
+<script src="../../temas/juntos-2026/letreiro-vetor.js"></script>
+<script src="../../temas/juntos-2026/tema.js"></script>
+<style>
+/* celular em traço de pincel: treme, ondas de som, risco de "silenciar" e um "zz" */
+.cel{left:1250px;top:250px;width:560px;height:620px;animation:m-sobe 1s .4s var(--e-entra) both}
+.cel .treme{animation:cel-treme 8s linear infinite;transform-box:fill-box;transform-origin:center}
+.cel .ondas{animation:cel-ondas 8s linear infinite}
+.cel .risco{animation:cel-risco 8s ease-in-out infinite}
+.cel .zz{animation:cel-zz 8s ease-in-out infinite;opacity:0}
+@keyframes cel-treme{0%{transform:translateX(-5px) rotate(-2deg)}3%{transform:translateX(5px) rotate(2deg)}6%{transform:translateX(-5px) rotate(-2deg)}9%{transform:translateX(5px) rotate(2deg)}12%{transform:translateX(-5px) rotate(-2deg)}15%{transform:translateX(5px) rotate(2deg)}18%{transform:translateX(-4px)}21%,100%{transform:none}}
+@keyframes cel-ondas{0%{opacity:0}3%,20%{opacity:1}28%,100%{opacity:0}}
+@keyframes cel-risco{0%,24%{stroke-dashoffset:100}34%,88%{stroke-dashoffset:0}96%,100%{stroke-dashoffset:100}}
+@keyframes cel-zz{0%,36%{opacity:0;transform:translate(0,20px)}46%,84%{opacity:1;transform:none}92%,100%{opacity:0;transform:translate(10px,-20px)}}
+</style></head><body>
+<div id="stage"><div class="cena entra jt-pinta" id="cena"></div>
+<svg class="vis cel" viewBox="-280 -310 560 620" aria-hidden="true">
+  <g class="treme" filter="url(#jt-aspero)"><rect x="-95" y="-200" width="190" height="400" rx="34" fill="rgba(7,11,17,.6)" stroke="var(--creme)" stroke-width="11"/>
+    <line x1="-26" y1="-166" x2="26" y2="-166" stroke="var(--creme)" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="0" cy="162" r="13" fill="none" stroke="var(--creme)" stroke-width="7"/></g>
+  <g class="ondas" stroke="var(--ambar)" stroke-width="11" fill="none" stroke-linecap="round" filter="url(#jt-aspero)"><path d="M-138 -64q-28 64 0 128"/><path d="M-182 -104q-46 104 0 208"/><path d="M138 -64q28 64 0 128"/><path d="M182 -104q46 104 0 208"/></g>
+  <line class="risco" x1="-170" y1="-240" x2="170" y2="240" stroke="var(--ambar)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="100" filter="url(#jt-aspero)"/>
+  <text class="zz" x="120" y="-200" fill="var(--ambar)" style="font:400 90px var(--pincel)">z<tspan dx="6" dy="-40" font-size="64">z</tspan></text>
+</svg>
+</div>
+<script>
+/* ============ EDITE AQUI (ou pelo painel) ============ */
+M.cena({
+  id: "celulares",
+  nome: "Silencie o celular",
+  campos: {
+    "Textos": {
+      kicker: { tipo: "texto", padrao: "Antes de começarmos", rotulo: "Chamada (pincel)" },
+      titulo: { tipo: "texto", padrao: "Silencie|o celular.", rotulo: "Título", ajuda: "| quebra a linha" },
+      texto: { tipo: "textarea", padrao: "Coloque no modo silencioso e viva este momento por inteiro.", rotulo: "Texto" }
+    }
+  },
+/* ==================================================== */
+  montar(C) {
+    const b = M.$("cena"), J = M.juntos;
+    b.append(J.kicker(C.kicker), M.linhas(M.el("h1", "t"), C.titulo), J.traco());
+    if (C.texto) b.append(M.el("p", "x", C.texto));
+    J.caber(b, 900, 230);     // letra menor se o texto não couber (até a altura da contagem no canto)
+  }
+});
+</script></body></html>

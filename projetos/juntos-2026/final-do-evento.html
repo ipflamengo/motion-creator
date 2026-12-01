@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Juntos 2026 — final do evento</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/juntos-2026/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/juntos-2026/marca.js"></script>
+<script src="../../temas/juntos-2026/letreiro-vetor.js"></script>
+<script src="../../temas/juntos-2026/tema.js"></script>
+<style>
+#lt{z-index:5;transition:opacity .45s ease-in}
+#lt.sem-trans{transition:none}
+.slides{position:absolute;z-index:6;left:var(--sx,150px);top:var(--sy,290px);width:var(--sw,880px);height:640px}
+.slide{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;transition:opacity .6s}
+.slide.on{opacity:1}
+.slide.on>*{animation:m-sobe .9s var(--e-entra) both}
+.slide.on>:nth-child(2){animation-delay:.14s}.slide.on>:nth-child(3){animation-delay:.28s}.slide.on>:nth-child(4){animation-delay:.42s}
+.slide.on>.k,.slide.on>.jt-traco,.slide.on>.t{animation:none}
+.slide.on>.t .ln>span{animation:m-revela 1s calc(.14s + var(--i,0) * .09s) var(--e-entra) both}
+/* o slide atual sai primeiro; só depois o próximo entra */
+.slide.sai{animation:m-sai .5s var(--e-sai) both}
+.t{font-size:118px}
+.x{font-size:42px}
+.v{font:500 58px/1.4 var(--sans)}
+.r{font-size:38px;margin-top:40px}
+.pontos{position:absolute;z-index:6;left:var(--sx,150px);bottom:110px;display:flex;gap:14px}
+.pontos i{width:90px;height:6px;border-radius:3px;background:rgba(244,238,228,.25);transform:scaleX(.5);transform-origin:0 50%;transition:background .4s,transform .4s}
+.pontos i.on{background:var(--ambar);transform:none}
+.intro .slides,.intro .pontos{opacity:0}
+.slides,.pontos{transition:opacity .8s}
+</style></head><body>
+<div id="stage" class="intro">
+  <div class="bloco" id="lt"></div>
+  <div class="slides" id="slides"></div>
+  <div class="pontos" id="pontos"></div>
+</div>
+<script>
+/* ============================ EDITE AQUI (ou pelo painel) ============================
+   Cada item é um slide: { kicker, titulo, texto } para recados ou { kicker, versiculo, ref }
+   para a Escritura (sempre com livro, capítulo, versículo e versão). | quebra a linha.
+   Títulos que começam com @ não ficam em maiúsculas. */
+M.tela({
+  id: "final-do-evento",
+  nome: "Final do evento",
+  campos: {
+    "Abertura e tempo": {
+      intro: { tipo: "bool", padrao: true, rotulo: "Abrir com o letreiro grande no centro" },
+      introSegundos: { tipo: "numero", padrao: 5, rotulo: "Duração da abertura (s)" },
+      segundosPorSlide: { tipo: "numero", padrao: 8, rotulo: "Segundos por slide" },
+      transicao: { tipo: "opcao", padrao: "suave", rotulo: "Transição entre slides",
+        opcoes: [["suave", "suave"], ["pincel", "pincelada âmbar"], ["luz", "clarão de palco"], ["corte", "fade escuro"]] },
+      duracaoTransicao: { tipo: "numero", padrao: 1.2, rotulo: "Duração da transição (s)" }
+    },
+    "Posições": {
+      posLetreiro: { tipo: "texto", padrao: "", rotulo: "Letreiro durante os slides", ajuda: "x,y,escala (vazio = 975,250,.9)" },
+      posSlides: { tipo: "texto", padrao: "", rotulo: "Bloco de texto", ajuda: "x,y,largura (vazio = 150,290,880)" }
+    },
+    "Slides": {
+      slides: { tipo: "lista", rotulo: "Slides", porCanal: true,
+        itens: {
+          kicker: { tipo: "texto", rotulo: "Chamada (pincel)" }, titulo: { tipo: "texto", rotulo: "Título" },
+          texto: { tipo: "textarea", rotulo: "Texto" }, versiculo: { tipo: "textarea", rotulo: "Versículo (substitui título/texto)" },
+          ref: { tipo: "texto", rotulo: "Referência" }
+        },
+        padrao: [
+          { kicker: "Que noite!", titulo: "Obrigado|por vir.", texto: "Obrigado a cada um que veio adorar e agradecer com a gente." },
+          { kicker: "Para levar para casa", versiculo: "Todo ser que respira louve ao Senhor. Aleluia!", ref: "Salmos 150.6 · ARA" },
+          { kicker: "Fique conectado", titulo: "@carlacipriano_", texto: "Siga para acompanhar as próximas programações." },
+          { kicker: "Volte sempre", titulo: "", texto: "Rua dos Ingleses, 231 · Flamengo, Contagem" },
+          { kicker: "Volte com segurança", titulo: "Boa noite!", texto: "Que o Senhor abençoe você e a sua casa." }
+        ] }
+    }
+  },
+/* ================================================================================== */
+  montar(C) {
+    const $ = M.$, st = $("stage"), J = M.juntos, el = M.el, lt = $("lt");
+    const LT = J.letreiro(C); LT.classList.add("jt-pinta"); lt.append(LT);
+    const pl = M.pos(C.posLetreiro, [975, 250, .9]);
+    if (C.posSlides) { const p = String(C.posSlides).split(",").map(Number); if (!isNaN(p[0])) st.style.setProperty("--sx", p[0] + "px"); if (!isNaN(p[1])) st.style.setProperty("--sy", p[1] + "px"); if (p[2]) st.style.setProperty("--sw", p[2] + "px"); }
+
+    const box = $("slides"), nodes = (C.slides || []).map(s => {
+      const d = el("div", "slide");
+      if (s.kicker) d.append(J.kicker(s.kicker));
+      if (s.versiculo) {
+        const v = el("blockquote", "v");
+        J.palavras(s.versiculo).forEach(({ w, dest }, i) => { if (i) v.append(" "); v.append(dest ? el("span", "dest", w) : w); });
+        d.append(v, el("p", "r", s.ref || ""));
+      } else {
+        const t = el("h1", "t" + (String(s.titulo || "").startsWith("@") ? " perfil" : ""));
+        M.linhas(t, s.titulo || ""); d.append(t, J.traco());
+        if (s.texto) d.append(el("p", "x", s.texto));
+      }
+      box.append(d); J.caber(d, 640); return d;
+    });
+    const pts = nodes.map(() => { const i = el("i"); $("pontos").append(i); return i; });
+    if (nodes.length < 2) $("pontos").style.display = "none";
+
+    let i = -1, roda = null, pausado = false, rodando = false, tIntro = null;
+    const show = n => {
+      nodes.forEach((d, j) => { const on = j === n; d.classList.toggle("on", on); if (on) { d.classList.remove("sai"); J.repinta(d); } });
+      pts.forEach((p, j) => p.classList.toggle("on", j === n));
+    };
+    function prox() {
+      if (!nodes.length) return;
+      const n = (i + 1) % nodes.length;
+      if (i < 0) { i = n; show(i); return; }
+      if (n === i) return;                                  // um slide só: fica parado
+      nodes[i].classList.add("sai");
+      const troca = () => { i = n; show(i); };
+      if (C.transicao === "suave") M.depois(.55, troca);
+      else M.transicao(C.transicao, C.duracaoTransicao, troca);
+    }
+    const agenda = () => { roda && roda(); roda = pausado ? null : M.cada(Math.max(3, C.segundosPorSlide), prox); };
+    /* fim da abertura: o letreiro some no centro e surge (pintado de novo) já no lugar dos slides */
+    function comecar() {
+      const abertura = tIntro !== null; tIntro && tIntro(); tIntro = null;
+      const surge = () => {
+        lt.classList.add("sem-trans"); M.poe(lt, [pl[0], pl[1], pl[2] || .92, 1]); void lt.offsetWidth; lt.classList.remove("sem-trans");
+        J.repinta(LT);
+        st.classList.remove("intro");
+        M.depois(.7, () => { rodando = true; prox(); agenda(); });
+      };
+      if (!abertura) return surge();
+      lt.style.opacity = 0; M.depois(.48, surge);
+    }
+    /* comandos: → (ou Próxima no painel) encerra a abertura / avança; Espaço (ou Pausar) segura o slide */
+    const avanca = () => { if (tIntro) comecar(); else if (rodando) { pausado = false; prox(); agenda(); } };
+    const pausa = p => { pausado = p; if (rodando) agenda(); };
+    M.teclas["ArrowRight"] = avanca;
+    M.teclas[" "] = () => pausa(!pausado);
+    M.comandos.pausar = () => pausa(true);
+    M.comandos.continuar = () => pausa(false);
+    M.estadoRemoto = () => ({ pausado, podePausar: nodes.length > 1 });
+    return {
+      iniciar() {
+        if (C.intro) { lt.classList.add("sem-trans"); M.poe(lt, [960 - 450 * 1.1, 200, 1.1, 1]); void lt.offsetWidth; lt.classList.remove("sem-trans"); tIntro = M.depois(C.introSegundos, comecar); }
+        else comecar();
+      }
+    };
+  }
+});
+</script></body></html>

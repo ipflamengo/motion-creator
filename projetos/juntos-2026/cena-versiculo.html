@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Juntos 2026 — versículo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/juntos-2026/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/juntos-2026/marca.js"></script>
+<script src="../../temas/juntos-2026/letreiro-vetor.js"></script>
+<script src="../../temas/juntos-2026/tema.js"></script>
+<style>
+.cena{--cw:1560px;--cy:270px}
+.v{max-width:1500px}
+.entra>.v{animation:none}
+.v span{display:inline-block;opacity:0;animation:vs-pal .7s var(--e-entra) forwards}
+@keyframes vs-pal{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+/* palavras em destaque: âmbar, com um brilho que acende depois que a palavra aparece */
+.v span.dest{color:var(--ambar)}
+.v span.dest:after{content:attr(data-w);position:absolute;left:0;top:0;color:var(--ambar-claro);text-shadow:0 0 30px rgba(242,163,58,.8);opacity:0;animation:vs-acende 1.6s ease-out forwards;animation-delay:inherit}
+.v span{position:relative}
+@keyframes vs-acende{0%,40%{opacity:0}60%{opacity:.9}100%{opacity:.3}}
+.aspas{position:absolute;z-index:3;right:300px;top:110px;font:400 720px/1 var(--pincel);color:var(--ambar);opacity:.12;transform:rotate(-8deg);animation:vs-aspas 1.6s .2s var(--e-entra) both}
+@keyframes vs-aspas{from{opacity:0;transform:rotate(-8deg) translateY(60px) scale(.9)}to{opacity:.12;transform:rotate(-8deg)}}
+</style></head><body>
+<div id="stage">
+<div class="aspas" aria-hidden="true">”</div>
+<div class="cena entra jt-pinta" id="cena"></div>
+</div>
+<script>
+/* ============ EDITE AQUI (ou pelo painel) ============
+   Sempre com livro, capítulo, versículo e versão. */
+M.cena({
+  id: "versiculo",
+  nome: "Versículo",
+  campos: {
+    "Versículo": {
+      kicker: { tipo: "texto", padrao: "Prepare o coração", rotulo: "Chamada (pincel)" },
+      versiculo: { tipo: "textarea", padrao: "Entrai por suas portas com *ações de graças* e nos seus átrios, com *hinos de louvor*; rendei-lhe graças e bendizei-lhe o nome.", rotulo: "Versículo", ajuda: "*palavras entre asteriscos* ficam em destaque" },
+      ref: { tipo: "texto", padrao: "Salmos 100.4 · ARA", rotulo: "Referência", ajuda: "livro, capítulo.versículo · versão" },
+      ritmo: { tipo: "numero", padrao: .09, rotulo: "Segundos entre cada palavra" }
+    }
+  },
+/* ==================================================== */
+  montar(C) {
+    const b = M.$("cena"), J = M.juntos;
+    const v = M.el("blockquote", "v");
+    J.palavras(C.versiculo).forEach(({ w, dest }, i, a) => {
+      const s = M.el("span", dest ? "dest" : "", w);
+      if (dest) s.dataset.w = w;
+      s.style.animationDelay = (.5 + i * C.ritmo).toFixed(2) + "s";
+      v.append(s); if (i < a.length - 1) v.append(" ");
+    });
+    const r = M.el("p", "r", C.ref); r.style.animationDelay = (.7 + v.children.length * C.ritmo).toFixed(2) + "s";
+    b.append(J.kicker(C.kicker), v, r);
+    /* letra menor se o versículo for longo, e o bloco centralizado na altura livre (entre o letreiro e a contagem do canto) */
+    b.style.top = "230px";
+    const centraliza = () => { const h = b.offsetHeight; b.style.top = Math.max(230, Math.round(230 + (670 - h) / 2)) + "px"; };
+    const ajusta = J.caber(b, 900); centraliza();
+    if (document.fonts) document.fonts.ready.then(() => { b.style.top = "230px"; ajusta(); centraliza(); });
+  }
+});
+</script></body></html>

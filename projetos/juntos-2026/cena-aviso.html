@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Juntos 2026 — aviso livre</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/juntos-2026/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/juntos-2026/marca.js"></script>
+<script src="../../temas/juntos-2026/letreiro-vetor.js"></script>
+<script src="../../temas/juntos-2026/tema.js"></script>
+<style>
+/* aviso de uso livre: boas-vindas, PIX/oferta, lanchonete, lojinha, próximo evento… */
+.halo{position:absolute;z-index:4;left:1220px;top:170px;width:640px;height:640px}
+.halo g{transform-box:view-box;transform-origin:50% 50%}
+.h1{animation:av-rot 26s linear infinite}.h2{animation:av-rot 18s linear infinite reverse}.h3{animation:av-pulso 4s ease-in-out infinite alternate}
+@keyframes av-rot{to{transform:rotate(360deg)}}@keyframes av-pulso{from{transform:scale(.9);opacity:.5}to{transform:scale(1.05);opacity:1}}
+/* ícones em traço de pincel: desenham-se ao entrar e depois ganham vida */
+.icone{position:absolute;z-index:4;left:1220px;top:170px;width:640px;height:640px;overflow:visible}
+.icone .tr{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;animation:av-desenha 1.4s .35s cubic-bezier(.6,0,.3,1) both}
+.icone .tr2{animation-delay:.8s}.icone .tr3{animation-delay:1.1s}
+@keyframes av-desenha{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.icone .vive{transform-box:view-box;transform-origin:50% 50%}
+.icone.coracao .vive{animation:av-bate 1.6s 1.8s ease-in-out infinite}
+@keyframes av-bate{0%,100%{transform:scale(1)}12%{transform:scale(1.08)}24%{transform:scale(.98)}36%{transform:scale(1.05)}50%{transform:scale(1)}}
+.vapor{animation:av-vapor 3.2s ease-in-out infinite;opacity:0}
+.vapor:nth-of-type(2){animation-delay:1s}.vapor:nth-of-type(3){animation-delay:2s}
+@keyframes av-vapor{0%{opacity:0;transform:translateY(30px)}35%{opacity:.9}100%{opacity:0;transform:translateY(-50px)}}
+.brilha{transform-box:fill-box;transform-origin:center;animation:av-brilha 2.4s ease-in-out infinite;opacity:0}
+.brilha:nth-of-type(2){animation-delay:.8s}.brilha:nth-of-type(3){animation-delay:1.6s}
+@keyframes av-brilha{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+.moeda{animation:av-cai 3.4s 1.6s cubic-bezier(.5,0,.75,0) infinite both}
+@keyframes av-cai{0%{opacity:0;transform:translateY(-90px)}15%{opacity:1;transform:translateY(-90px)}62%{opacity:1;transform:translateY(95px)}72%,100%{opacity:0;transform:translateY(120px)}}
+.img{position:absolute;z-index:5;left:1280px;top:250px;width:500px;text-align:center;animation:m-sobe 1s .5s var(--e-entra) both}
+.img img{width:100%;max-height:520px;object-fit:contain;border-radius:24px;display:block;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.img.moldura img{background:var(--creme);padding:30px}
+.img p{font:600 30px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;margin-top:24px;color:var(--ambar)}
+</style></head><body>
+<div id="stage">
+<div class="cena entra jt-pinta" id="cena"></div>
+<div id="vis" class="vis" style="left:0;top:0"></div>
+</div>
+<script>
+/* ============ EDITE AQUI (ou pelo painel) ============ */
+M.cena({
+  id: "aviso",
+  nome: "Aviso livre",
+  campos: {
+    "Textos": {
+      kicker: { tipo: "texto", padrao: "Que bom ter você aqui", rotulo: "Chamada (pincel)" },
+      titulo: { tipo: "texto", padrao: "Seja|bem-vindo!", rotulo: "Título", ajuda: "| quebra a linha" },
+      texto: { tipo: "textarea", padrao: "Fique à vontade e prepare o coração. Em instantes começamos.", rotulo: "Texto" },
+      destaque: { tipo: "texto", padrao: "", rotulo: "Selo em destaque", ajuda: "ex.: PIX: chave@igreja.com (vazio = some)" }
+    },
+    "Imagem à direita": {
+      foto: { tipo: "texto", padrao: "", rotulo: "Imagem (QR code, foto, produto)", ajuda: "ex.: assets/qr-pix.png (vazio = ícone animado)" },
+      icone: { tipo: "opcao", padrao: "circulo", rotulo: "Ícone (sem imagem)",
+        opcoes: [["circulo", "círculo"], ["coracao", "coração · boas-vindas"], ["lanche", "xícara · lanchonete"], ["loja", "sacola · lojinha"], ["oferta", "moeda · oferta / PIX"]] },
+      moldura: { tipo: "bool", padrao: true, rotulo: "Fundo claro atrás da imagem (bom para QR code)" },
+      legenda: { tipo: "texto", padrao: "", rotulo: "Legenda da imagem" }
+    }
+  },
+/* ==================================================== */
+  montar(C) {
+    const b = M.$("cena"), vis = M.$("vis"), J = M.juntos, el = M.el;
+    b.append(J.kicker(C.kicker), M.linhas(el("h1", "t"), C.titulo), J.traco());
+    if (C.texto) b.append(el("p", "x", C.texto));
+    if (C.destaque) b.append(el("p", "chip", C.destaque));
+    J.caber(b, 900, 230);
+    /* desenhos dos ícones (pathLength=100 para a animação de "desenhar") */
+    const A = 'stroke="var(--ambar)"', CR = 'stroke="var(--creme)"', P = (d, c, w, k) => `<path class="tr ${k || ""}" pathLength="100" d="${d}" ${c} stroke-width="${w}"/>`;
+    const ICONES = {
+      coracao: `<g class="vive">${P("M320 500C120 370 110 190 225 175C275 168 305 200 320 232C335 200 365 168 415 175C530 190 520 370 320 500Z", A, 18)}
+        ${P("M250 250C232 262 224 284 228 306", CR, 9, "tr2")}</g>`,
+      lanche: `${P("M190 300H430V340C430 440 380 500 310 500C240 500 190 440 190 340Z", CR, 13)}
+        ${P("M430 330C505 328 512 418 436 424", CR, 12, "tr2")}${P("M140 540H480", A, 14, "tr3")}
+        <g ${A} stroke-width="10" fill="none" stroke-linecap="round"><path class="vapor" d="M260 262C238 232 282 212 260 180"/><path class="vapor" d="M310 262C288 228 332 206 310 168"/><path class="vapor" d="M360 262C338 232 382 212 360 180"/></g>`,
+      loja: `${P("M200 260H440L468 512H172Z", CR, 13)}${P("M262 262V228C262 160 378 160 378 228V262", A, 13, "tr2")}${P("M250 330C290 370 350 370 390 330", A, 10, "tr3")}
+        <g fill="var(--ambar)"><path class="brilha" d="M150 190l10 26 26 10-26 10-10 26-10-26-26-10 26-10z"/><path class="brilha" d="M500 230l8 20 20 8-20 8-8 20-8-20-20-8 20-8z"/><path class="brilha" d="M490 470l9 22 22 9-22 9-9 22-9-22-22-9 22-9z"/></g>`,
+      oferta: `${P("M180 360H460V520H180Z", CR, 13)}${P("M270 360H370", A, 18, "tr2")}${P("M180 420H460", CR, 7, "tr3")}
+        <g class="moeda"><circle cx="320" cy="250" r="56" fill="none" ${A} stroke-width="12"/><text x="320" y="270" text-anchor="middle" fill="var(--ambar)" style="font:700 54px var(--cond)">R$</text></g>`
+    };
+    if (C.foto) {
+      const w = el("div", "img" + (C.moldura ? " moldura" : "")), i = new Image(); i.src = M.url(C.foto); i.alt = C.legenda || ""; w.append(i); if (C.legenda) w.append(el("p", "", C.legenda)); vis.append(w);
+    } else if (ICONES[C.icone]) {
+      vis.innerHTML = `<svg class="icone ${C.icone}" viewBox="0 0 640 640" aria-hidden="true">
+      <defs><radialGradient id="hg"><stop offset="0" stop-color="#FFE6B8" stop-opacity=".55"/><stop offset=".4" stop-color="#F2A33A" stop-opacity=".25"/><stop offset="1" stop-color="#F2A33A" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="320" cy="330" r="300" fill="url(#hg)"/>
+      <g filter="url(#jt-aspero)">${ICONES[C.icone]}</g></svg>`;
+    } else {
+      vis.innerHTML = `<svg class="halo" viewBox="0 0 640 640" aria-hidden="true">
+      <defs><radialGradient id="hg"><stop offset="0" stop-color="#FFE6B8" stop-opacity=".95"/><stop offset=".35" stop-color="#F2A33A" stop-opacity=".55"/><stop offset="1" stop-color="#F2A33A" stop-opacity="0"/></radialGradient></defs>
+      <g class="h3"><circle cx="320" cy="320" r="150" fill="url(#hg)"/></g>
+      <g class="h1" filter="url(#jt-aspero)"><circle cx="320" cy="320" r="270" fill="none" stroke="var(--ambar)" stroke-width="16" stroke-linecap="round" stroke-dasharray="560 140 220 120 300 400"/></g>
+      <g class="h2" filter="url(#jt-aspero)"><circle cx="320" cy="320" r="215" fill="none" stroke="var(--creme)" stroke-width="7" stroke-linecap="round" stroke-dasharray="40 30 300 90 160 60"/></g></svg>`;
+    }
+  }
+});
+</script></body></html>

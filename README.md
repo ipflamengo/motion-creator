@@ -12,6 +12,7 @@ core/              motor genérico (não muda por evento)
   motion.css       palco, estados, utilitários e keyframes
 temas/
   ipf/             identidade da Igreja Presbiteriana no Flamengo
+  juntos-2026/     show "Juntos 2026" (letreiro do convite, fundo de palco, flare)
     tema.css       cores, tipografia, fundo assinatura, componentes de texto
     tema.js        fundo procedural, logo, transição "faixa", campos globais
     marca.js       caminhos SVG do logo (cruz + folha)
@@ -20,6 +21,7 @@ temas/
 projetos/
   index.js         lista de projetos do painel
   culto-domingo/   primeiro projeto (telas, cenas, assets)
+  juntos-2026/     show Juntos 2026 — Carla Cipriano (04/12/2026)
 modelos/
   projeto-base/    ponto de partida para um projeto novo
 tools/render.mjs   exportação quadro a quadro (Playwright + ffmpeg)
@@ -102,6 +104,17 @@ Atalhos externos (Holyrics, Stream Deck): `http://localhost:8080/api/comando?can
 | `cena-oracao.html` | Momento de oração com versículo |
 | `cena-versiculo.html` | Versículo com palavras surgindo uma a uma |
 | `cena-aviso.html` | Aviso livre (boas-vindas, PIX, programação) com imagem/QR opcional |
+
+## Projeto juntos-2026
+
+Importado do projeto original "Juntos 2026" e adaptado ao Motion Kit (tema `temas/juntos-2026`).
+
+| Arquivo | Uso |
+|---|---|
+| `antes-do-evento.html` | Contagem até 04/12 às 20:20 com as cenas em sequência; reta final de 10 s com números gigantes e flare que revela o letreiro e "Vamos começar" |
+| `final-do-evento.html` | Letreiro grande e slides em rodízio (agradecimento, versículo, redes, endereço, boa noite); slides podem ser só projeção / só live |
+| `terco-inferior.html` | Nome da cantora sobre a câmera (sobreposição transparente) |
+| `cena-celulares.html` · `cena-redes.html` · `cena-versiculo.html` · `cena-aviso.html` | Silencie o celular · siga nas redes (foto no círculo ou QR) · Salmos 100.4 (ARA) palavra por palavra · aviso livre (PIX, lanchonete, lojinha…) |
 
 ## Exportar vídeo
 

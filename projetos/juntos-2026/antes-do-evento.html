@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Juntos 2026 — antes do evento (contagem regressiva)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/juntos-2026/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/juntos-2026/marca.js"></script>
+<script src="../../temas/juntos-2026/letreiro-vetor.js"></script>
+<script src="../../temas/juntos-2026/tema.js"></script>
+<style>
+#bChamada{width:700px;z-index:5}#bLetreiro{width:900px;z-index:5}#bConta,#bInfo{width:760px;z-index:5}#bFim{width:1920px;text-align:center;z-index:5}
+.in{animation:m-sobe 1s var(--e-entra) both}
+/* chamada "UM SHOW DE ADORAÇÃO E GRATIDÃO." */
+.ch{font:600 30px/1.55 var(--sans);letter-spacing:.42em;text-transform:uppercase}
+.ch-traco{width:320px;height:34px;margin:14px 0 0 -14px}
+/* contagem */
+.lb{display:flex;align-items:center;gap:22px;font:600 34px/1.2 var(--sans);letter-spacing:.34em;text-transform:uppercase;color:var(--ambar);max-height:60px;overflow:hidden;transition:max-height .6s,opacity .6s,margin .6s}
+.lb:before{content:"";width:60px;height:6px;border-radius:3px;background:var(--ambar);filter:url(#jt-aspero);flex:none}
+.count{font:700 250px/1 var(--cond);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:6px;text-shadow:0 0 60px rgba(242,163,58,.25)}
+.count.h{font-size:196px}
+/* com dias: "8 DIAS" em destaque e as horas menores embaixo */
+.dias{display:none}.count.d .dias{display:block;font-size:150px;line-height:1}
+.dias small{font-size:.42em;letter-spacing:.18em;text-transform:uppercase;color:var(--ambar);margin-left:.18em;vertical-align:.12em}
+.count.d .hms{display:block;font-size:84px;margin-top:10px;opacity:.92}
+.c{animation:m-pisca 1s steps(1) infinite;color:var(--ambar)}
+.dg{display:inline-block;white-space:pre}.dg.muda{animation:ae-digito .45s var(--e-entra)}
+@keyframes ae-digito{from{transform:translateY(-.22em);opacity:0}to{transform:none;opacity:1}}
+/* data, hora e local */
+.dt{display:flex;align-items:center;gap:30px;margin-top:8px}
+.dt svg,.lc svg{flex:none;color:var(--ambar)}
+.dt b{font:800 96px/1 var(--sans);letter-spacing:-.01em}.dt b+span+b{font-size:74px;font-weight:700}
+.sep{width:4px;height:92px;background:rgba(244,238,228,.75);border-radius:2px}
+.lc{display:flex;gap:30px;margin-top:40px;align-items:flex-start}
+.l1{font:700 34px/1.25 var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.l2{font:400 28px/1.4 var(--sans);letter-spacing:.07em;margin-top:12px;opacity:.82}
+/* layout centralizado */
+.centro #bConta,.centro #bInfo,.centro #bChamada{text-align:center}
+.centro .lb,.centro .dt,.centro .lc{justify-content:center}.centro .lc{text-align:left}
+.centro .ch-traco{margin:14px auto 0}
+/* modo "cena": só os números no canto */
+.modo-alt .lb{max-height:0;opacity:0;margin:0}
+/* tela final */
+#fimTxt{display:inline-block;font:400 112px/1.1 var(--pincel);color:var(--ambar);padding:0 .2em}
+/* reta final */
+#reta{position:absolute;top:0;right:0;bottom:0;left:0;z-index:15;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .8s}
+.modo-reta #reta{opacity:1}
+#reta>.numero{grid-area:1/1;font:700 600px/1 var(--cond);text-shadow:0 0 120px rgba(242,163,58,.45);transition:color .4s}
+#reta>.numero.quente{color:var(--ambar-claro);text-shadow:0 0 160px rgba(242,163,58,.85),0 0 50px rgba(255,200,114,.55)}
+#pulso{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;background:radial-gradient(900px 700px at 50% 50%,rgba(242,163,58,.32),rgba(201,102,26,.1) 55%,transparent 75%)}
+.anel{position:absolute;left:50%;top:50%;width:700px;height:700px;margin:-350px 0 0 -350px;border:12px solid var(--ambar);border-radius:50%;filter:url(#jt-aspero);opacity:0}
+.anel.forte{border-width:20px;border-color:var(--ambar-claro);box-shadow:0 0 60px rgba(242,163,58,.5)}
+/* troca sem deslizar (atrás da transição) e saída dos blocos antes dela */
+.sem-trans .bloco,.sem-trans #reta{transition:none!important}
+.saindo-blocos .bloco>*{animation:m-sai .4s var(--e-sai) both!important}
+/* fonte da contagem: pincel do convite (padrão); "oswald" ou "montserrat" voltam às fontes retas */
+.conta-pincel .count,.conta-pincel #reta>.numero{font-family:var(--pincel);font-weight:400;letter-spacing:0}
+.conta-pincel .count{font-size:300px}.conta-pincel .count.h{font-size:236px}
+.conta-pincel .count.d .dias{font-size:190px}.conta-pincel .count.d .hms{font-size:108px;margin-top:0}
+.conta-pincel .dias small{font-size:.36em;letter-spacing:.06em;text-transform:none}
+.conta-pincel .dg{width:.5em;text-align:center}          /* algarismos do pincel têm larguras diferentes: caixa fixa para não tremer */
+.conta-pincel .c{margin:0 -.04em}
+.conta-pincel #reta>.numero{font-size:760px}
+.conta-sans .count,.conta-sans #reta>.numero{font-family:var(--sans);font-weight:800;letter-spacing:-.03em}
+.conta-sans .count{font-size:210px}.conta-sans .count.h{font-size:170px}.conta-sans .count.d .dias{font-size:130px}.conta-sans .count.d .hms{font-size:74px}
+.conta-sans #reta>.numero{font-size:520px}
+.prog{position:absolute;z-index:40;left:0;bottom:0;height:6px;width:1920px;background:linear-gradient(90deg,var(--brasa),var(--ambar));transform:scaleX(0);transform-origin:0 50%;transition:transform 1s linear,opacity 1s;box-shadow:0 0 18px var(--ambar)}
+</style></head><body>
+<div id="stage">
+  <div class="bloco" id="bChamada"><div class="in"><p class="ch" id="ch"></p></div></div>
+  <div class="bloco" id="bLetreiro"></div>
+  <div class="bloco" id="bConta"><div class="in" style="animation-delay:.5s"><p class="lb" id="lb"></p><div class="count" id="count"><span class="dias" id="dias"></span><span class="hms" id="hms"></span></div></div></div>
+  <div class="bloco" id="bInfo"><div class="in" style="animation-delay:.8s">
+    <div class="dt"><svg width="68" height="68" viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="10" width="54" height="49" rx="9" fill="currentColor"/><rect x="15" y="3" width="7" height="15" rx="3.5" fill="currentColor"/><rect x="42" y="3" width="7" height="15" rx="3.5" fill="currentColor"/><g fill="var(--jt-fundo)"><rect x="5" y="20" width="54" height="4"/><rect x="13" y="30" width="9" height="8" rx="2"/><rect x="27.5" y="30" width="9" height="8" rx="2"/><rect x="42" y="30" width="9" height="8" rx="2"/><rect x="13" y="43" width="9" height="8" rx="2"/><rect x="27.5" y="43" width="9" height="8" rx="2"/><rect x="42" y="43" width="9" height="8" rx="2"/></g></svg><b id="dt"></b><span class="sep"></span><b id="hr"></b></div>
+    <div class="lc"><svg width="60" height="70" viewBox="0 0 60 70" aria-hidden="true"><path fill="currentColor" d="M30 2C15.6 2 4 13.4 4 27.6 4 46 30 68 30 68s26-22 26-40.4C56 13.4 44.4 2 30 2zm0 36a10.5 10.5 0 1 1 0-21 10.5 10.5 0 0 1 0 21z"/></svg><div><p class="l1" id="l1"></p><p class="l2" id="l2"></p></div></div>
+  </div></div>
+  <div class="bloco" id="bFim"><p id="fimTxt"></p></div>
+  <div id="reta"><div id="pulso"></div><div id="num" class="numero"></div></div>
+  <div class="prog" id="prog"></div>
+</div>
+<script>
+/* ============================ EDITE AQUI (ou pelo painel) ============================
+   Contagem até o show com as cenas (cena-*.html) entrando em sequência. Nos últimos segundos,
+   números gigantes em tela cheia; ao zerar, o último número vira um flare de luz que revela
+   o letreiro e "Vamos começar". Fundo, letreiro e cores: tema Juntos 2026 (campos do tema). */
+M.tela({
+  id: "antes-do-evento",
+  nome: "Antes do evento",
+  campos: {
+    "Contagem": {
+      data: { tipo: "data", padrao: "2026-12-04", rotulo: "Dia do evento", ajuda: "vazio = hoje" },
+      hora: { tipo: "hora", padrao: "20:20", rotulo: "Horário de início", ajuda: "use o horário (não os minutos) para OBS e Holyrics ficarem iguais" },
+      minutos: { tipo: "numero", padrao: null, rotulo: "…ou minutos a partir de agora", ajuda: "para testes; vazio = usa o horário" },
+      titulo: { tipo: "texto", padrao: "Começamos em", rotulo: "Título da contagem" },
+      fim: { tipo: "texto", padrao: "Vamos começar", rotulo: "Mensagem ao zerar" },
+      contagemFinal: { tipo: "numero", padrao: 10, rotulo: "Reta final em tela cheia (s)", ajuda: "0 = desliga" },
+      mostrarContagem: { tipo: "bool", padrao: true, rotulo: "Mostrar contagem", ajuda: "desligado = só o letreiro e as cenas" },
+      fonteContagem: { tipo: "opcao", padrao: "pincel", rotulo: "Fonte dos números",
+        opcoes: [["pincel", "pincel do convite"], ["oswald", "Oswald"], ["montserrat", "Montserrat"]] },
+      barra: { tipo: "bool", padrao: true, rotulo: "Barra de progresso no rodapé" }
+    },
+    "Textos": {
+      chamada: { tipo: "texto", padrao: "Um show|de adoração|e gratidão.", rotulo: "Chamada", ajuda: "| quebra a linha" },
+      dataTexto: { tipo: "texto", padrao: "04/12", rotulo: "Data (texto)" },
+      horaTexto: { tipo: "texto", padrao: "20:20h", rotulo: "Hora (texto)" },
+      local1: { tipo: "texto", padrao: "Igreja Presbiteriana|no Flamengo", rotulo: "Local" },
+      local2: { tipo: "texto", padrao: "Rua dos Ingleses, 231|Flamengo, Contagem", rotulo: "Endereço" }
+    },
+    "Layout": {
+      layout: { tipo: "opcao", padrao: "dividido", rotulo: "Layout", opcoes: [["dividido", "letreiro à esquerda, contagem à direita"], ["centro", "tudo centralizado"]] },
+      posChamada: { tipo: "texto", padrao: "", rotulo: "Posição da chamada", ajuda: "x,y,escala (vazio = do layout)" },
+      posLetreiro: { tipo: "texto", padrao: "", rotulo: "Posição do letreiro", ajuda: "x,y,escala" },
+      posContagem: { tipo: "texto", padrao: "", rotulo: "Posição da contagem", ajuda: "x,y,escala" },
+      posInfo: { tipo: "texto", padrao: "", rotulo: "Posição de data e local", ajuda: "x,y,escala" }
+    },
+    "Sequência de cenas": {
+      transicao: { tipo: "opcao", padrao: "pincel", rotulo: "Transição", opcoes: [["pincel", "pincelada âmbar"], ["luz", "clarão de palco"], ["corte", "fade escuro"], ["suave", "direto"]] },
+      duracaoTransicao: { tipo: "numero", padrao: 1.2, rotulo: "Duração da transição (s)" },
+      sequencia: { tipo: "lista", rotulo: "Ordem e tempo das cenas", porCanal: true,
+        itens: { cena: { tipo: "opcao", opcoes: "@cenas+contagem", rotulo: "Cena" }, segundos: { tipo: "numero", rotulo: "Segundos" } },
+        padrao: [
+          { cena: "contagem", segundos: 30 },
+          { cena: "cena-celulares.html", segundos: 12 },
+          { cena: "contagem", segundos: 25 },
+          { cena: "cena-redes.html", segundos: 14 },
+          { cena: "contagem", segundos: 25 },
+          { cena: "cena-versiculo.html", segundos: 16 },
+          { cena: "contagem", segundos: 25 },
+          { cena: "cena-aviso.html", segundos: 12 }
+        ] }
+    }
+  },
+/* ================================================================================== */
+  montar(C) {
+    const $ = M.$, st = $("stage"), J = M.juntos;
+    st.style.setProperty("--t-move", (C.duracaoTransicao * .85).toFixed(2) + "s");
+
+    /* textos */
+    M.linhas($("ch"), C.chamada, false);
+    $("ch").after(J.traco("jt-traco ch-traco", .9, .5));
+    $("bChamada").classList.add("jt-pinta");
+    const LT = J.letreiro(C); LT.classList.add("jt-pinta"); $("bLetreiro").append(LT);
+    $("lb").textContent = C.titulo; $("dt").textContent = C.dataTexto; $("hr").textContent = C.horaTexto;
+    M.linhas($("l1"), C.local1, false); M.linhas($("l2"), C.local2, false);
+    $("fimTxt").append(J.wipe(M.el("span", "", C.fim), 1, 2.5));
+    if (!C.dataTexto && !C.horaTexto) $("bInfo").querySelector(".dt").style.display = "none";
+    if (!C.barra || !C.mostrarContagem) $("prog").style.display = "none";
+
+    /* posições [x, y, escala, opacidade] de cada bloco em cada modo */
+    const ctr = (w, s) => Math.round(960 - w * s / 2);
+    const LAYOUTS = {
+      dividido: { chamada: [150, 108, 1, 1], letreiro: [110, 330, 1, 1], conta: [1110, 300, 1, 1], info: [1110, 650, 1, 1] },
+      centro: { chamada: [ctr(700, .8), 56, .8, 1], letreiro: [ctr(900, .78), 150, .78, 1], conta: [ctr(760, .78), 640, .78, 1], info: [ctr(760, .62), 880, .62, 1] }
+    };
+    const L = Object.assign({}, LAYOUTS[C.layout] || LAYOUTS.dividido);
+    [["chamada", C.posChamada], ["letreiro", C.posLetreiro], ["conta", C.posContagem], ["info", C.posInfo]].forEach(([k, v]) => {
+      if (v) { const p = M.pos(v, L[k]); L[k] = [p[0], p[1], p[2], 1]; }
+    });
+    if (C.layout === "centro") st.classList.add("centro");
+    if (C.fonteContagem === "montserrat") st.classList.add("conta-sans");
+    else if (C.fonteContagem !== "oswald") st.classList.add("conta-pincel");
+    if (!C.mostrarContagem) L.conta = [L.conta[0], L.conta[1], L.conta[2], 0];
+    const esconde = p => [p[0], p[1], p[2], 0];
+    const MODOS = {
+      normal: Object.assign({ fim: [0, 900, 1, 0] }, L),
+      alt: { chamada: [L.chamada[0], L.chamada[1] - 40, L.chamada[2], 0], letreiro: [56, 34, .3, 1], conta: [150, 918, .34, C.mostrarContagem ? 1 : 0], info: [L.info[0], L.info[1] + 40, L.info[2], 0], fim: [0, 900, 1, 0] },
+      reta: { chamada: esconde(L.chamada), letreiro: [ctr(900, .8), 160, .8, 0], conta: esconde(L.conta), info: esconde(L.info), fim: [0, 900, 1, 0] },
+      fim: { chamada: esconde(L.chamada), letreiro: [ctr(900, 1), 170, 1, 1], conta: esconde(L.conta), info: esconde(L.info), fim: [0, 800, 1, 1] }
+    };
+    const BL = { chamada: $("bChamada"), letreiro: $("bLetreiro"), conta: $("bConta"), info: $("bInfo"), fim: $("bFim") };
+    let modo = "";
+    /* instantaneo = troca de lugar sem deslizar (usado enquanto a transição cobre a tela) */
+    function poe(m, instantaneo) {
+      modo = m; const P = MODOS[m];
+      if (instantaneo) st.classList.add("sem-trans");
+      for (const k in BL) M.poe(BL[k], P[k]);
+      st.classList.remove("modo-normal", "modo-alt", "modo-reta", "modo-fim"); st.classList.add("modo-" + m);
+      if (instantaneo) { void st.offsetWidth; st.classList.remove("sem-trans"); }
+    }
+    /* saída: os blocos sobem e apagam logo antes da transição cobrir a tela; entrada: tudo entra de novo */
+    const sair = () => st.classList.add("saindo-blocos");
+    function reentra() {
+      st.classList.remove("saindo-blocos");
+      document.querySelectorAll(".bloco .in").forEach(e => { e.classList.remove("in"); void e.offsetWidth; e.classList.add("in"); });
+      J.repinta(LT); J.repinta($("bChamada"));
+    }
+    const sairCenas = () => st.querySelectorAll("iframe.m-cena").forEach(f => { try { f.contentWindow.postMessage({ motion: "sair" }, "*"); } catch (e) {} });
+
+    /* contagem */
+    let alvo;
+    if (C.minutos != null && C.minutos !== "" && !isNaN(C.minutos)) alvo = M.agora() + C.minutos * 60000;
+    else {
+      const [h, mi] = String(C.hora).split(":").map(Number);
+      const d = C.data ? new Date(C.data + "T00:00:00") : new Date(M.agora());
+      d.setHours(h || 0, mi || 0, 0, 0); alvo = d.getTime();
+    }
+    const total = Math.max(1, alvo - M.agora()), p2 = n => String(n).padStart(2, "0"), cnt = $("count"), hms = $("hms"), dias = $("dias"), num = $("num");
+    let ultimo = -1, primeiroTick = true, antes = "", ended = false, reta = false, indoReta = false, tFinal = null;
+
+    /* sequência de cenas (core): "contagem" é esta tela */
+    const seq = M.sequencia({
+      itens: C.mostrarContagem || C.sequencia.some(i => i.cena !== "contagem") ? C.sequencia : [],
+      local: "contagem", transicao: C.transicao, duracao: C.duracaoTransicao, z: 10,
+      aoMudar() { sair(); },
+      aoTrocar(local) { if (ended || reta || indoReta) return; poe(local ? "normal" : "alt", true); reentra(); }
+    });
+    M.teclas["ArrowRight"] = () => { if (!reta && !ended && !indoReta) seq.proxima(); };
+    M.teclas[" "] = () => { if (!reta && !ended && !indoReta) seq.pausa(); };
+
+    const anel = (atraso, forte) => {
+      const a = M.el("div", "anel" + (forte ? " forte" : "")); $("reta").append(a);
+      M.anima(a, [{ transform: "scale(.35)", opacity: .9 }, { transform: "scale(2.3)", opacity: 0 }], { duration: 1100, delay: atraso, easing: "cubic-bezier(.2,.7,.3,1)", fill: "backwards" }).onfinish = () => a.remove();
+    };
+    /* centraliza a TINTA do número/texto na tela (não a caixa da fonte: o pincel é inclinado e as métricas variam) */
+    const regua = document.createElement("canvas").getContext("2d");
+    function centraliza(el, txt, vertical) {
+      const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize);
+      regua.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      if ("letterSpacing" in regua) regua.letterSpacing = cs.letterSpacing === "normal" ? "0px" : cs.letterSpacing;
+      const m = regua.measureText(txt);
+      const dx = m.width / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+      let dy = 0;
+      if (vertical) {
+        const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent, base = (fs - (fa + fd)) / 2 + fa;
+        dy = fs / 2 - (base - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+        el.style.transformOrigin = `calc(50% - ${dx.toFixed(1)}px) calc(50% - ${dy.toFixed(1)}px)`;
+      }
+      el.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
+    }
+    const centraFim = () => centraliza($("fimTxt"), C.fim, false);
+    centraFim(); if (document.fonts) document.fonts.ready.then(centraFim);
+    /* troca do número da reta final: o anterior encolhe e apaga enquanto o novo entra; os 3 últimos ficam "quentes" */
+    function troca(n) {
+      if (num.textContent) {
+        const v = num.cloneNode(true); v.removeAttribute("id"); $("reta").insertBefore(v, num);
+        M.anima(v, [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.6)", opacity: 0 }], { duration: 300, easing: "cubic-bezier(.2,.6,.3,1)", fill: "forwards" }).onfinish = () => v.remove();
+      }
+      num.textContent = n;
+      const quente = n <= 3; num.classList.toggle("quente", quente);
+      centraliza(num, String(n), true);
+      M.anima(num, [{ transform: "scale(1.4)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 520, delay: 110, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      anel(60, quente);
+      if (quente) { anel(140, false); M.anima($("pulso"), [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: 900, easing: "ease-out" }); }
+    }
+    /* a reta final entra com a mesma transição das cenas, começando antes para o "10" aparecer na hora certa */
+    function irParaReta(direto) {
+      indoReta = true;
+      if (!seq.pausado) seq.pausa();                 // segura a sequência sem mexer na tela
+      const entra = () => {
+        seq.parar(); reta = true;
+        st.classList.remove("saindo-blocos"); poe("reta", true);
+        const n = Math.max(1, Math.min(C.contagemFinal, Math.ceil((alvo - M.agora()) / 1000)));
+        ultimo = n; troca(n);
+      };
+      if (direto) return entra();
+      sair(); sairCenas(); M.transicao(C.transicao, C.duracaoTransicao, entra);
+    }
+    /* o pico do flare cai exatamente no zero: o "1" é sugado para o ponto de luz nos últimos PICO ms */
+    const PICO = 350;
+    function acabou(animar) {
+      ended = true; tFinal && tFinal(); seq.parar();
+      $("prog").style.opacity = 0;
+      const final = () => {
+        st.classList.remove("saindo-blocos");
+        poe("fim", true); centraFim();
+        J.repinta(LT, animar ? .4 : 0); J.repinta($("bFim"), 0);
+      };
+      if (!animar) return final();
+      sair();
+      M.anima(num, [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.1)", opacity: 0 }], { duration: PICO, easing: "cubic-bezier(.6,0,.9,.5)", fill: "forwards" });
+      J.flareFinal(2.8, final, PICO);
+    }
+    /* relógio: só o dígito que mudou desce e aparece */
+    function relogio(t) {
+      if (t === antes) return;
+      const ch = [...t];
+      if (t.length !== antes.length) hms.innerHTML = ch.map(c => c === ":" ? '<span class="c">:</span>' : `<span class="dg">${c}</span>`).join("");
+      else ch.forEach((c, i) => {
+        if (c === antes[i]) return;
+        const e = hms.children[i]; e.textContent = c; e.classList.remove("muda"); void e.offsetWidth; e.classList.add("muda");
+      });
+      antes = t;
+    }
+    function tick() {
+      if (!C.mostrarContagem || ended) return;
+      const ms = Math.max(0, alvo - M.agora()), s = Math.ceil(ms / 1000), inicio = primeiroTick;
+      primeiroTick = false;
+      $("prog").style.transform = `scaleX(${(1 - ms / total).toFixed(4)})`;
+      if (s === 0) { acabou(modo !== "" && modo !== "fim"); return; }
+      if (C.contagemFinal > 0 && !reta && !indoReta && ms <= C.contagemFinal * 1000 + J.tempo(C.transicao, C.duracaoTransicao)) irParaReta(inicio);
+      if (reta) {
+        if (s !== ultimo && s <= C.contagemFinal) { ultimo = s; troca(s); }
+        /* no último segundo, agenda o fim para o pico de luz coincidir com o zero */
+        if (s === 1 && !tFinal) tFinal = M.depois(Math.max(0, alvo - M.agora() - PICO) / 1000, () => { if (!ended) acabou(true); });
+        return;
+      }
+      const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+      const t = d ? `${p2(h)}:${p2(m)}:${p2(s % 60)}` : h ? `${h}:${p2(m)}:${p2(s % 60)}` : `${p2(m)}:${p2(s % 60)}`;
+      cnt.className = "count" + (d ? " d" : h ? " h" : "");
+      const dt = d ? `${d}<small>${d === 1 ? "dia" : "dias"}</small>` : "";
+      if (dias.innerHTML !== dt) dias.innerHTML = dt;
+      relogio(t);
+    }
+
+    poe("normal");
+    return {
+      iniciar() {
+        if (C.mostrarContagem && alvo <= M.agora()) { acabou(false); $("prog").style.transform = "none"; return; }
+        tick(); M.cada(.2, tick);
+        if (!reta) seq.iniciar();
+      }
+    };
+  }
+});
+</script></body></html>
