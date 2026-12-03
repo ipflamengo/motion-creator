@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Juntos 2026 — fundo das letras (loop)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/juntos-2026/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/juntos-2026/marca.js"></script>
+<script src="../../temas/juntos-2026/letreiro-vetor.js"></script>
+<script src="../../temas/juntos-2026/tema.js"></script>
+<script src="fundo-loop.js"></script>
+<style>
+/* área das letras: o meio fica mais escuro, as luzes ficam nas bordas */
+.fl-veu-centro{position:absolute;top:0;right:0;bottom:0;left:0;
+  background:radial-gradient(ellipse 66% 60% at 50% 50%,rgba(5,8,12,.78) 0%,rgba(5,8,12,.55) 45%,rgba(5,8,12,0) 100%)}
+</style></head><body>
+<div id="stage"></div>
+<script>
+/* ============================ EDITE AQUI (ou pelo painel) ============================
+   Fundo para as letras no Holyrics: o palco do tema em versão calma, sem letreiro e
+   sem refletores piscando. Exportar em MP4 com a mesma duração do loop:
+   node tools/render.mjs projetos/juntos-2026/fundo-letras.html --duracao 120 --saida exports/juntos-fundo-letras.mp4 */
+M.tela({
+  id: "fundo-letras",
+  nome: "Fundo das letras (loop)",
+  campos: {
+    "Loop": {
+      loop: { tipo: "numero", padrao: 120, rotulo: "Duração do loop (s)", ajuda: "os ciclos das luzes fecham neste tempo; exporte com a mesma duração" },
+      escurecerCentro: { tipo: "numero", padrao: 1, rotulo: "Escurecer o centro (0 a 1)", ajuda: "protege a leitura das letras" }
+    }
+  },
+  /* versão calma do fundo do tema (tudo continua ajustável pelo painel) */
+  padroes: { bokeh: 10, feixes: 2, luzes: false, fumaca: .2, grao: .03, brilho: .6, velocidade: .7 },
+/* ================================================================================== */
+  montar(C) {
+    const bg = M.$("stage").querySelector(".bg");
+    fundoLoop.veuCentro(bg, C.escurecerCentro);
+    fundoLoop.fecha(C.loop);
+  }
+});
+</script></body></html>

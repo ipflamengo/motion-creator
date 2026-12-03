@@ -19,6 +19,7 @@
 .slide{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;transition:opacity .5s}
 .slide.on{opacity:1}
 .slide.on>*{animation:m-sobe .9s var(--e-entra) both}
+.slide.agora{transition:none}       /* troca pela faixa: aparece/some na hora, o corte é a faixa */
 .slide.on>:nth-child(2){animation-delay:.12s}.slide.on>:nth-child(3){animation-delay:.24s}.slide.on>:nth-child(4){animation-delay:.36s}
 .slide.on .ln>span{animation:m-revela .9s var(--e-entra) both;animation-delay:calc(.12s + var(--i,0)*.09s)}
 .slide .t{font-size:128px}.slide .x{font-size:50px}.slide .v{font-size:68px;margin-top:10px}
@@ -77,11 +78,20 @@ M.tela({
     if (nodes.length < 2) $("pontos").style.display = "none";
     let i = -1;
     const mostra = n => { nodes.forEach((d, j) => d.classList.toggle("on", j === n)); pts.forEach((p, j) => p.classList.toggle("on", j === n)); };
+    /* faixa como corte: o slide antigo fica até a faixa passar; o novo começa a entrar atrás dela */
+    const corta = !!(M.transicoes[C.transicao] && M.transicoes[C.transicao].cortina && M.ipf && M.ipf.cortina);
+    let trocando = false;
     function prox() {
-      if (!nodes.length) return;
+      if (!nodes.length || trocando) return;
       const n = (i + 1) % nodes.length;
-      if (i < 0 || C.transicao === "suave") { i = n; mostra(i); }
-      else M.transicao(C.transicao, C.duracaoTransicao, () => { i = n; mostra(i); });
+      if (i < 0 || C.transicao === "suave" || n === i) { i = n; mostra(i); return; }
+      if (!corta) { M.transicao(C.transicao, C.duracaoTransicao, () => { i = n; mostra(i); }); return; }
+      const velho = nodes[i], novo = nodes[n];
+      trocando = true; velho.classList.add("agora"); novo.classList.add("agora");
+      M.ipf.cortina({ dur: C.duracaoTransicao,
+        camadas: [{ el: velho, lado: "velho" }, { el: novo, lado: "novo" }],
+        passos: [[150, () => { novo.classList.add("on"); pts.forEach((p, j) => p.classList.toggle("on", j === n)); }]],
+        fim() { velho.classList.remove("on"); i = n; trocando = false; M.depois(.05, () => { velho.classList.remove("agora"); novo.classList.remove("agora"); }); } });
     }
     const arte = (x, y, s, r, o = 1) => { if (F.arte) { F.arte.style.cssText += `;--ax:${x}px;--ay:${y}px;--as:${s};--ar:${r}deg`; F.arte.style.opacity = o; } };
     /* rodízio com pausa (atalhos → e Espaço, ou Próxima/Pausar no painel) */

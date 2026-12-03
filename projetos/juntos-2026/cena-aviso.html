@@ -62,7 +62,7 @@ M.cena({
   montar(C) {
     const b = M.$("cena"), vis = M.$("vis"), J = M.juntos, el = M.el;
     b.append(J.kicker(C.kicker), M.linhas(el("h1", "t"), C.titulo, false), J.traco());
-    if (C.texto) b.append(el("p", "x", C.texto));
+    if (C.texto) b.append(M.juntos.texto(C.texto));
     if (C.destaque) b.append(el("p", "chip", C.destaque));
     J.caber(b, 900, 230);
     /* desenhos dos ícones (pathLength=100 para a animação de "desenhar") */

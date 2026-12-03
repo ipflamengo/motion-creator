@@ -19,13 +19,26 @@
 .n1{font:700 66px/1.05 var(--f-titulo);letter-spacing:-.01em;white-space:nowrap}
 .n2{font:600 32px/1.3 var(--f-corpo);color:var(--broto);margin-top:8px;white-space:nowrap}
 .lt3.on{opacity:1}
+/* abertura: a marca e a placa abrem por recorte (o texto não deforma); a faixa de baixo continua esticando */
 .lt3.on .marca{animation:lt-abre .7s var(--e-move) both}
 .lt3.on .placa{animation:lt-abre .8s .15s var(--e-move) both}
+.lt3.on .placa:after{transform-origin:0 50%;animation:lt-estica .8s .15s var(--e-move) both}
+.lt3.dir.on .placa{animation-name:lt-abre-d}.lt3.dir .placa:after{transform-origin:100% 50%}
 .lt3.on .n1 .ln>span{animation:m-revela .8s .45s var(--e-entra) both}
 .lt3.on .n2{animation:m-sobe .7s .65s var(--e-entra) both}
 .lt3.on .marca svg{animation:m-fade .6s .5s both}
-.lt3.sai{opacity:0;transform:translateY(24px);transition:opacity .5s,transform .5s var(--e-sai)}
-@keyframes lt-abre{from{transform:scaleX(0)}to{transform:none}}
+@keyframes lt-abre{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes lt-abre-d{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes lt-estica{from{transform:scaleX(0)}to{transform:none}}
+/* saída: a abertura ao contrário, mais curta e acelerando (o texto apaga, a placa fecha na marca, a marca fecha) */
+.lt3.sai{opacity:1}
+.lt3.sai .n1,.lt3.sai .n2{animation:lt-apaga .2s var(--e-sai) both}
+.lt3.sai .placa{animation:lt-fecha .4s .08s var(--e-sai) both}
+.lt3.dir.sai .placa{animation-name:lt-fecha-d}
+.lt3.sai .marca{animation:lt-fecha .32s .36s var(--e-sai) both}
+@keyframes lt-apaga{to{opacity:0}}
+@keyframes lt-fecha{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 100% 0 0)}}
+@keyframes lt-fecha-d{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 0 100%)}}
 </style></head><body>
 <div id="stage"><div class="lt3" id="lt3"><div class="marca" id="marca"></div><div class="placa"><p class="n1" id="n1"></p><p class="n2" id="n2"></p></div></div></div>
 <script>
@@ -56,7 +69,7 @@ M.tela({
     b.style.setProperty("--lx", C.x + "px"); b.style.setProperty("--ly", C.y + "px");
     function mostra() {
       b.classList.remove("sai", "on"); void b.offsetWidth; b.classList.add("on");
-      if (C.repetir >= 0) M.depois(C.segundos, () => b.classList.add("sai"));
+      if (C.repetir >= 0) M.depois(C.segundos, () => { b.classList.remove("on"); b.classList.add("sai"); });
     }
     return { iniciar() { mostra(); if (C.repetir > 0) M.cada(Math.max(C.repetir, C.segundos + 2), mostra); } };
   }

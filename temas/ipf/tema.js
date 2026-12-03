@@ -33,6 +33,81 @@
     return s;
   }
 
+  /* ---------- faixa como linha de corte ("cortina") ----------
+     A faixa verde (com a borda azul atrás) atravessa a tela e É o corte: à frente dela fica o
+     conteúdo antigo, atrás dela já aparece o novo. Cada camada recebe um recorte (clip-path) que
+     acompanha a faixa quadro a quadro, por um único valor animado (--ipf-c = posição da faixa no
+     palco): faixa e corte nunca se descolam, também na exportação ?render=1. O fundo, a arte e a
+     faixa do rodapé continuam na tela: nada "apaga". Mesma inclinação (12°) e curva da faixa antiga. */
+  const CURVA = [.75, 0, .25, 1], INCL = 114.8, LARG = 340, BORDA = 60, MARGEM = 420, BORRAO = 14;
+  const bz = (a, b, u) => 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u;
+  function progresso(t) {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 32; i++) { const u = (lo + hi) / 2; if (bz(CURVA[0], CURVA[2], u) < t) lo = u; else hi = u; }
+    return bz(CURVA[1], CURVA[3], (lo + hi) / 2);
+  }
+  function instanteDe(p) {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 32; i++) { const m = (lo + hi) / 2; if (progresso(m) < p) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  const extremos = dir => dir > 0 ? [-MARGEM, 1920 + MARGEM] : [1920 + MARGEM, -MARGEM];
+  /** segundos até a faixa passar pelo x do palco (na altura do meio da tela) */
+  function quando(x, dur, dir) {
+    const [c0, c1] = extremos(dir || 1);
+    return instanteDe(Math.min(1, Math.max(0, (x - c0) / (c1 - c0)))) * (dur || 1.2);
+  }
+  let registrado = false;
+  function registra() {
+    if (registrado) return; registrado = true;
+    try { CSS.registerProperty({ name: "--ipf-c", syntax: "<number>", inherits: true, initialValue: "0" }); } catch (e) {}
+    try { CSS.registerProperty({ name: "--ipf-v", syntax: "<number>", inherits: true, initialValue: "0" }); } catch (e) {}
+  }
+  const em = k => `calc(var(--ipf-c) * 1px + ${k.toFixed(1)}px)`;
+  function poligono(lado, dir, ox, oy) {
+    const Y0 = -400, Y1 = 1480, a = dir * INCL * (1 - Y0 / 540) - ox, b = dir * INCL * (1 - Y1 / 540) - ox;
+    const atras = (lado === "novo") === (dir > 0);       // o novo fica atrás da faixa
+    const y0 = (Y0 - oy) + "px", y1 = (Y1 - oy) + "px";
+    return atras ? `polygon(${-4000 - ox}px ${y0},${em(a)} ${y0},${em(b)} ${y1},${-4000 - ox}px ${y1})`
+                 : `polygon(${em(a)} ${y0},${6000 - ox}px ${y0},${6000 - ox}px ${y1},${em(b)} ${y1})`;
+  }
+  function noPalco(el) {
+    const st = M.$("stage"); let x = 0, y = 0, e = el;
+    while (e && e !== st) { x += e.offsetLeft || 0; y += e.offsetTop || 0; e = e.offsetParent; }
+    return [x, y];
+  }
+  /** cortina({ dur, dir, camadas: [{ el, lado: "velho"|"novo" }], passos: [[x, fn]], fim })
+      passos: fn roda quando a faixa passa pelo x do palco e recebe { recorta } para trocar uma
+      camada de lado no meio do caminho. dir: 1 = esquerda→direita (padrão), -1 = ao contrário. */
+  function cortina(o) {
+    registra();
+    const st = M.$("stage");
+    let tr = M.$("m-trans"); if (!tr) { tr = M.el("div"); tr.id = "m-trans"; st.append(tr); }
+    const dur = o.dur || 1.2, D = dur * 1000, dir = o.dir || 1;
+    const [c0, c1] = extremos(dir);
+    let f = tr.querySelector(".ipf-corte");
+    if (!f) { f = M.el("div", "ipf-corte"); f.append(M.el("i", "b"), M.el("i", "a")); tr.append(f); }
+    f.style.transform = `translateX(${em(-(BORDA + LARG / 2))}) skewX(-12deg)` + (dir < 0 ? " scaleX(-1)" : "");
+    f.style.opacity = 1;
+    const anim = M.anima(st, [{ "--ipf-c": c0 }, { "--ipf-c": c1 }], { duration: D, easing: `cubic-bezier(${CURVA.join(",")})`, fill: "forwards" });
+    /* desfoque de movimento: segue a velocidade real da faixa (derivada da curva), pico de BORRAO px */
+    const vel = [];
+    for (let i = 0; i <= 20; i++) { const t = i / 20, h = .01; vel.push((progresso(Math.min(1, t + h)) - progresso(Math.max(0, t - h))) / (Math.min(1, t + h) - Math.max(0, t - h))); }
+    const vmax = Math.max.apply(null, vel);
+    const borrao = M.anima(st, vel.map((v, i) => ({ "--ipf-v": +(BORRAO * v / vmax).toFixed(2), offset: i / 20 })), { duration: D, easing: "linear", fill: "forwards" });
+    f.style.filter = "blur(calc(var(--ipf-v) * 1px))";
+    const usados = new Set();
+    const recorta = (el, ld) => { if (!el) return; const [ox, oy] = noPalco(el); el.style.clipPath = poligono(ld, dir, ox, oy); usados.add(el); };
+    (o.camadas || []).forEach(k => recorta(k.el, k.lado));
+    (o.passos || []).forEach(([x, fn]) => M.depois(quando(x, dur, dir), () => fn({ recorta, dir })));
+    M.depois(dur, () => {
+      o.fim && o.fim(dir);
+      usados.forEach(el => { el.style.clipPath = ""; });
+      f.style.opacity = 0; anim.cancel(); borrao.cancel();
+    });
+    return dir;
+  }
+
   M.tema({
     id: "ipf",
     nome: "IPF — Igreja Presbiteriana no Flamengo",
@@ -116,6 +191,8 @@
       }
     }
   });
+  /* telas que passam as camadas (M.sequencia com cortina, ou M.ipf.cortina direto) usam a faixa como corte */
+  M.transicoes.faixa.cortina = true;
 
-  M.ipf = { logo, folha, arte };
+  M.ipf = { logo, folha, arte, cortina, quando };
 })();

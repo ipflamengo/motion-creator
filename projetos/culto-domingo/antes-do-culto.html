@@ -27,12 +27,22 @@
 #fimSub{font:600 44px/1.3 var(--f-corpo);color:var(--broto);margin-top:22px}
 .modo-fim #fimTxt .ln>span{animation:m-revela 1s .5s var(--e-entra) both}
 .modo-fim #fimSub{animation:m-sobe .9s .8s var(--e-entra) both}
+/* #local: os blocos desta tela num só plano do tamanho do palco (a faixa recorta este plano) */
+#local{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30}
+#reta.cortina{opacity:1;transition:none}
+/* troca de layout instantânea (atrás da faixa): sem as transições de posição */
+.sem-trans .bloco,.sem-trans .bloco *,.sem-trans #reta{transition:none!important}
+/* volta à contagem: o número pousa primeiro, a linha de apoio entra logo depois */
+#bInfo .entra>:first-child{animation-delay:.35s}#bInfo .entra>:nth-child(2){animation-delay:.5s}
+#reta .sai{position:absolute}
 </style></head><body>
 <div id="stage">
+  <div id="local">
   <div class="bloco" id="bLogo"></div>
   <div class="bloco" id="bConta"><div class="entra"><p class="k" id="titulo"></p><div class="count" id="count"></div></div></div>
-  <div class="bloco" id="bInfo"><div class="entra" style="--stagger:.18s"><p class="l1" id="l1"></p><p class="l2" id="l2"></p></div></div>
+  <div class="bloco" id="bInfo"><div class="entra"><p class="l1" id="l1"></p><p class="l2" id="l2"></p></div></div>
   <div class="bloco" id="bFim"><h1 id="fimTxt"></h1><p id="fimSub"></p></div>
+  </div>
   <div id="reta"><div id="num"></div></div>
   <div class="ipf-prog" id="prog"></div>
 </div>
@@ -102,11 +112,26 @@ M.tela({
     if (!C.mostrarContagem) { MODOS.normal.conta[3] = 0; MODOS.alt.conta[3] = 0; MODOS.normal.info = [150, 420, 1, 1]; MODOS.normal.logo = [150, 150, 1, 1]; }
     const BL = { logo: $("bLogo"), conta: $("bConta"), info: $("bInfo"), fim: $("bFim") };
     let modo = "";
-    function poe(m) {
+    /** arte do fundo: segue o modo com a transição dela (não é recortada pela faixa) */
+    function poeArte(m, dur) {
+      if (!F.arte) return;
+      const [x, y, s, r] = MODOS[m].arte;
+      F.arte.style.transitionDuration = dur != null ? dur + "s, .8s" : "";
+      F.arte.style.cssText += `;--ax:${x}px;--ay:${y}px;--as:${s};--ar:${r}deg`; F.arte.style.opacity = m === "fim" ? .55 : 1;
+    }
+    /** muda o layout; instantaneo = sem as transições de posição (troca feita atrás da faixa) */
+    function poe(m, instantaneo, comArte) {
       modo = m; const P = MODOS[m];
+      if (instantaneo) st.classList.add("sem-trans");
       for (const k in BL) M.poe(BL[k], P[k]);
-      if (F.arte) { const [x, y, s, r] = P.arte; F.arte.style.cssText += `;--ax:${x}px;--ay:${y}px;--as:${s};--ar:${r}deg`; F.arte.style.opacity = m === "fim" ? .55 : 1; }
-      st.className = "modo-" + m;
+      if (comArte !== false) poeArte(m);
+      st.classList.remove("modo-normal", "modo-alt", "modo-reta", "modo-fim"); st.classList.add("modo-" + m);
+      if (instantaneo) { void st.offsetWidth; st.classList.remove("sem-trans"); }
+    }
+    /** reinicia as entradas dos blocos (logo cresce, chamada, número, linhas de apoio) */
+    function reentra() {
+      st.querySelectorAll("#local .entra").forEach(e => { e.classList.remove("entra"); void e.offsetWidth; e.classList.add("entra"); });
+      logo.classList.remove("cresce"); void logo.offsetWidth; logo.classList.add("cresce");
     }
 
     /* alvo da contagem */
@@ -119,39 +144,110 @@ M.tela({
     }
     const total = Math.max(1, alvo - M.agora()), p2 = n => String(n).padStart(2, "0");
 
+    /* faixa como corte: só com a transição da marca (as outras seguem como antes) */
+    const corta = !!(M.transicoes[C.transicao] && M.transicoes[C.transicao].cortina && M.ipf && M.ipf.cortina);
+    const DT = C.duracaoTransicao, loc = $("local");
+
     /* sequência de cenas */
     const seq = M.sequencia({
       itens: C.mostrarContagem || C.sequencia.some(i => i.cena !== "contagem") ? C.sequencia : [],
-      local: "contagem", transicao: C.transicao, duracao: C.duracaoTransicao, z: 10,
+      local: "contagem", transicao: C.transicao, duracao: DT, z: 10,
       aoMudar(local) { if (!local && modo !== "alt") poe("alt"); },
-      aoTrocar(local) { if (local && !reta && !acabou) poe("normal"); }
+      aoTrocar(local, c, cortina) { if (!cortina && local && !reta && !acabou) poe("normal"); },
+      /* a faixa é o corte: o que sai fica até ela passar; o que entra já está atrás dela */
+      cortina: corta ? function (t) {
+        const camadas = [], passos = [];
+        if (t.velho) camadas.push({ el: t.velho, lado: "velho" });
+        if (t.novo) { camadas.push({ el: t.novo, lado: "novo" }); passos.push([150, () => t.iniciar()]); }   // a cena começa quando a faixa chega ao texto
+        if (t.deLocal && !t.paraLocal) {
+          // contagem → cena: a contagem cheia sai pela faixa; os números do canto aparecem atrás dela
+          camadas.push({ el: loc, lado: "velho" }); poeArte("alt");
+          passos.push([1500, ({ recorta }) => { if (indoReta || reta || acabou) return; poe("alt", true, false); recorta(loc, "novo"); M.anima(loc, [{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" }); }]);
+        }
+        if (t.paraLocal && !t.deLocal) {
+          // cena → contagem: os números do canto saem; a contagem cheia entra atrás da faixa (sem voar pela tela)
+          camadas.push({ el: loc, lado: "velho" }); poeArte("normal");
+          passos.push([560, ({ recorta }) => { if (indoReta || reta || acabou) return; poe("normal", true, false); reentra(); recorta(loc, "novo"); }]);
+        }
+        M.ipf.cortina({ dur: DT, camadas, passos, fim: () => t.fim() });
+      } : null
     });
-    M.teclas["ArrowRight"] = () => seq.proxima();
-    M.teclas[" "] = () => seq.pausa();
+    M.teclas["ArrowRight"] = () => { if (!indoReta && !reta && !acabou) seq.proxima(); };
+    M.teclas[" "] = () => { if (!indoReta && !reta && !acabou) seq.pausa(); };
 
-    let reta = false, acabou = false, ultimo = -1;
-    function pop() {
-      M.anima($("num"), [{ transform: "scale(1.35)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)" });
+    let reta = false, indoReta = false, acabou = false, ultimo = -1, ultOff = null;
+    /** anel da arte; quando volta para trás (virada do minuto, entrada da reta) corta em vez de desenrolar */
+    function anel(off) {
+      const p = F.progresso; if (!p) return;
+      if (ultOff != null && off > ultOff + 20) { p.style.transition = "none"; p.style.strokeDashoffset = off; void p.getBoundingClientRect(); p.style.transition = ""; }
+      else p.style.strokeDashoffset = off;
+      ultOff = off;
     }
-    function entraReta() { reta = true; seq.parar(); poe("reta"); }
+    /* reta final: o número anterior sai (encolhe e apaga, acelerando) enquanto o próximo entra */
+    function troca(n, animar) {
+      const num = $("num");
+      if (animar !== false && num.textContent) {
+        const v = num.cloneNode(true); v.removeAttribute("id"); v.classList.add("sai"); $("reta").insertBefore(v, num);
+        M.anima(v, [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.85)", opacity: 0 }], { duration: 180, easing: "cubic-bezier(.6,0,.8,.4)", fill: "forwards" }).onfinish = () => v.remove();
+      }
+      num.textContent = n;
+      if (animar !== false) M.anima(num, [{ transform: "scale(1.35)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)" });
+    }
+    /** para a sequência; inst = a cena já foi coberta pela faixa: some na hora, sem fade por cima da tela nova */
+    function paraSeq(inst) {
+      if (inst) st.querySelectorAll("iframe.m-cena").forEach(f => { f.style.transition = "none"; });
+      seq.parar();
+    }
+    function entraReta(inst) { reta = true; indoReta = false; paraSeq(inst); poe("reta", inst, !inst); }
+    /* a reta entra pela faixa: o "10" é revelado quando ela passa pelo centro da tela */
+    function irParaReta() {
+      if (reta || indoReta || acabou) return;
+      if (!corta || modo === "") return entraReta();
+      indoReta = true;
+      if (!seq.pausado) seq.pausa();
+      const q = seq.quadro, R = $("reta");
+      ultimo = C.contagemFinal; troca(C.contagemFinal, false); anel(100 * (C.contagemFinal - 1) / C.contagemFinal);
+      R.classList.add("cortina"); poeArte("reta", .9);
+      M.ipf.cortina({ dur: DT,
+        camadas: [{ el: R, lado: "novo" }, { el: loc, lado: "velho" }].concat(q ? [{ el: q, lado: "velho" }] : []),
+        passos: [[960, () => M.anima($("num"), [{ transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)" })]],
+        fim() { entraReta(true); R.classList.remove("cortina"); } });
+    }
+    /* zerou: a faixa passa no zero e revela a tela final já montada */
     function termina(animar) {
-      acabou = true; seq.parar();
-      if (F.progresso) F.progresso.setAttribute("opacity", 0);
-      const final = () => { poe("fim"); logo.classList.remove("cresce"); void logo.offsetWidth; logo.classList.add("cresce"); };
-      animar ? M.transicao(C.transicao === "suave" ? "corte" : C.transicao, C.duracaoTransicao, final) : final();
+      if (acabou) return;
+      acabou = true; indoReta = false;
+      if (!animar || !corta) seq.parar();
+      $("prog").style.width = "100%";
+      const final = inst => { poe("fim", inst); logo.classList.remove("cresce"); void logo.offsetWidth; logo.classList.add("cresce"); };
+      if (!animar) { if (F.progresso) F.progresso.setAttribute("opacity", 0); return final(true); }
+      if (!corta) { if (F.progresso) F.progresso.setAttribute("opacity", 0); return M.transicao(C.transicao === "suave" ? "corte" : C.transicao, DT, () => final(false)); }
+      const R = $("reta"), q = seq.quadro;
+      R.classList.add("cortina");
+      poe("fim", true);                         // monta a tela final atrás da faixa (logo e texto já no lugar)
+      logo.classList.remove("cresce");
+      M.ipf.cortina({ dur: DT,
+        camadas: [{ el: loc, lado: "novo" }, { el: R, lado: "velho" }].concat(q ? [{ el: q, lado: "velho" }] : []),
+        passos: [[800, () => { void logo.offsetWidth; logo.classList.add("cresce"); }],
+                 [960, () => { if (F.progresso) F.progresso.setAttribute("opacity", 0); }]],
+        fim() {
+          paraSeq(true);
+          st.classList.add("sem-trans"); R.classList.remove("cortina"); void st.offsetWidth; st.classList.remove("sem-trans");
+        } });
     }
     function tick() {
       if (acabou) return;
       const ms = Math.max(0, alvo - M.agora()), s = Math.ceil(ms / 1000);
       $("prog").style.width = (100 * (1 - ms / total)) + "%";
-      if (s === 0) { $("prog").style.width = "100%"; termina(modo !== ""); return; }
+      if (s === 0) { termina(modo !== ""); return; }
       if (C.contagemFinal > 0 && s <= C.contagemFinal) {
-        if (!reta) entraReta();
-        if (s !== ultimo) { ultimo = s; $("num").textContent = s; pop(); if (F.progresso) F.progresso.style.strokeDashoffset = 100 * (s - 1) / C.contagemFinal; }
+        if (!reta && !indoReta) entraReta();
+        if (s !== ultimo) { ultimo = s; troca(s); anel(100 * (s - 1) / C.contagemFinal); }
         return;
       }
-      if (F.progresso && C.anel === "segundos") F.progresso.style.strokeDashoffset = 100 - (60 - (s % 60 || 60)) / 60 * 100;
-      if (F.progresso && C.anel === "total") F.progresso.style.strokeDashoffset = 100 * ms / total;
+      if (indoReta) return;
+      if (C.anel === "segundos") anel(100 - (60 - (s % 60 || 60)) / 60 * 100);
+      if (C.anel === "total") anel(100 * ms / total);
       const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
       const t = d ? `${d}d ${p2(h)}:${p2(m)}:${p2(s % 60)}` : h ? `${h}:${p2(m)}:${p2(s % 60)}` : `${p2(m)}:${p2(s % 60)}`;
       const c = $("count"); c.className = "count" + (d ? " d" : h ? " h" : "");
@@ -159,11 +255,28 @@ M.tela({
       if (c.innerHTML !== html) c.innerHTML = html;
     }
 
-    poe("normal");
+    /* primeira posição sem transição: nada "voa" do canto ao abrir */
+    st.classList.add("sem-trans");
+    if (F.arte) F.arte.style.transition = "none";
+    poe("normal", true);
+    void st.offsetWidth;
+    if (F.arte) F.arte.style.transition = "";
     return {
       iniciar() {
         if (C.mostrarContagem && alvo <= M.agora()) { termina(false); return; }
-        if (C.mostrarContagem) { tick(); M.cada(.2, tick); }
+        if (C.mostrarContagem) {
+          tick(); M.cada(.2, tick);
+          /* faixa no tempo exato: o "10" aparece com a faixa no centro; o zero cai com a faixa no centro.
+             Nos 6 s antes da reta (ou do zero) a sequência segura a tela atual: nada de voltar à contagem por 2 s. */
+          if (corta) {
+            const tc = M.ipf.quando(960, DT) * 1000, falta = alvo - M.agora();
+            const tReta = C.contagemFinal > 0 ? falta - C.contagemFinal * 1000 - tc : null, tFim = falta - tc;
+            const tSegura = (tReta != null ? tReta : tFim) - 6000;
+            if (tSegura > 0) M.depois(tSegura / 1000, () => { if (!seq.pausado && !reta && !acabou) seq.pausa(); });
+            if (tReta != null && tReta > 0) M.depois(tReta / 1000, irParaReta);
+            if (tFim > 0) M.depois(tFim / 1000, () => termina(true));
+          }
+        }
         if (!reta) seq.iniciar();
       }
     };

@@ -8,6 +8,9 @@
 <script src="../../temas/juntos-2026/letreiro-vetor.js"></script>
 <script src="../../temas/juntos-2026/tema.js"></script>
 <style>
+/* #local: os blocos desta tela num só plano do tamanho do palco (a cortina recorta este plano) */
+#local{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:5}
+#reta.cortina{opacity:1;transition:none}
 #bChamada{width:700px;z-index:5}#bLetreiro{width:900px;z-index:5}#bConta,#bInfo{width:760px;z-index:5}#bFim{width:1920px;text-align:center;z-index:5}
 .in{animation:jt-sobe 1s cubic-bezier(.2,.8,.2,1) both}
 /* chamada "UM SHOW DE ADORAÇÃO E GRATIDÃO." */
@@ -64,9 +67,10 @@
 .conta-sans .count,.conta-sans #reta>.numero{font-family:var(--sans);font-weight:800;letter-spacing:-.03em}
 .conta-sans .count{font-size:210px}.conta-sans .count.h{font-size:170px}.conta-sans .count.d .dias{font-size:130px}.conta-sans .count.d .hms{font-size:74px}
 .conta-sans #reta>.numero{font-size:520px}
-.prog{position:absolute;z-index:40;left:0;bottom:0;height:6px;width:0;background:linear-gradient(90deg,var(--brasa),var(--ambar));transition:width 1s linear,opacity 1s;box-shadow:0 0 18px var(--ambar)}
+.prog{position:absolute;z-index:40;left:0;bottom:0;height:6px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--brasa),var(--ambar));transition:transform 1s linear,opacity 1s;box-shadow:0 0 18px var(--ambar)}
 </style></head><body>
 <div id="stage">
+  <div id="local">
   <div class="bloco" id="bChamada"><div class="in"><p class="ch" id="ch"></p></div></div>
   <div class="bloco" id="bLetreiro"></div>
   <div class="bloco" id="bConta"><div class="in" style="animation-delay:.5s"><p class="lb" id="lb"></p><div class="count" id="count"><span class="dias" id="dias"></span><span class="hms" id="hms"></span></div></div></div>
@@ -75,6 +79,7 @@
     <div class="lc"><svg width="60" height="70" viewBox="0 0 60 70" aria-hidden="true"><path fill="currentColor" d="M30 2C15.6 2 4 13.4 4 27.6 4 46 30 68 30 68s26-22 26-40.4C56 13.4 44.4 2 30 2zm0 36a10.5 10.5 0 1 1 0-21 10.5 10.5 0 0 1 0 21z"/></svg><div><p class="l1" id="l1"></p><p class="l2" id="l2"></p></div></div>
   </div></div>
   <div class="bloco" id="bFim"><p id="fimTxt"></p></div>
+  </div>
   <div id="reta"><div id="pulso"></div><div id="num" class="numero"></div></div>
   <div class="prog" id="prog"></div>
 </div>
@@ -201,7 +206,21 @@ M.tela({
       itens: C.mostrarContagem || C.sequencia.some(i => i.cena !== "contagem") ? C.sequencia : [],
       local: "contagem", transicao: C.transicao, duracao: C.duracaoTransicao, z: 10,
       aoMudar() { sair(); },
-      aoTrocar(local) { if (ended || reta || indoReta) return; poe(local ? "normal" : "alt", true); reentra(); }
+      aoTrocar(local, c, cortina) { if (cortina || ended || reta || indoReta) return; poe(local ? "normal" : "alt", true); reentra(); },
+      /* pincelada como corte: o que sai fica até a faixa passar; o que entra aparece atrás dela */
+      cortina(t) {
+        const loc = $("local"), camadas = [], passos = [], muda = t.deLocal || t.paraLocal;
+        if (t.velho) camadas.push({ el: t.velho, lado: "velho" });
+        if (t.novo) camadas.push({ el: t.novo, lado: "novo" });
+        if (muda) camadas.push({ el: loc, lado: "velho" });            // layout desta tela muda: o atual sai pela faixa
+        if (t.novo) passos.push([150, () => t.iniciar()]);             // a cena começa quando a faixa chega ao texto
+        // voltando para a contagem: depois que a faixa passa pelos números do canto, o layout cheio entra atrás dela
+        if (t.paraLocal) passos.push([520, ({ recorta }) => { if (ended || reta || indoReta) return; poe("normal", true); reentra(); recorta(loc, "novo"); }]);
+        J.cortina({ dur: C.duracaoTransicao, dir: 1, camadas, passos, fim() {
+          if (!ended && !reta && !indoReta && !t.paraLocal && t.deLocal) { poe("alt", true); reentra(); }   // números no canto entram depois
+          t.fim();
+        } });
+      }
     });
     M.teclas["ArrowRight"] = () => { if (!reta && !ended && !indoReta) seq.proxima(); };
     M.teclas[" "] = () => { if (!reta && !ended && !indoReta) seq.pausa(); };
@@ -232,12 +251,14 @@ M.tela({
     function troca(n) {
       if (num.textContent) {
         const v = num.cloneNode(true); v.removeAttribute("id"); $("reta").insertBefore(v, num);
-        M.anima(v, [{ transform: "scale(1)", opacity: 1, filter: "blur(0)" }, { transform: "scale(.6)", opacity: 0, filter: "blur(12px)" }], { duration: 300, easing: "cubic-bezier(.2,.6,.3,1)", fill: "forwards" }).onfinish = () => v.remove();
+        // saída acelera (curva de saída), mais curta que a entrada
+        M.anima(v, [{ transform: "scale(1)", opacity: 1, filter: "blur(0)" }, { transform: "scale(.6)", opacity: 0, filter: "blur(12px)" }], { duration: 260, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" }).onfinish = () => v.remove();
       }
       num.textContent = n;
       const quente = n <= 3; num.classList.toggle("quente", quente);
       centraliza(num, String(n), true);
-      M.anima(num, [{ transform: "scale(1.4)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 520, delay: 110, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      // o novo entra junto com a saída do anterior (sem o instante em que o antigo fica sozinho)
+      M.anima(num, [{ transform: "scale(1.4)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
       anel(60, quente);
       if (quente) { anel(140, false); M.anima($("pulso"), [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: 900, easing: "ease-out" }); }
     }
@@ -252,6 +273,15 @@ M.tela({
         ultimo = n; troca(n);
       };
       if (direto) return entra();
+      if (C.transicao === "pincel") {
+        /* a reta aparece atrás da faixa; o "10" entra quando a faixa passa pelo centro (o relógio cuida disso) */
+        const loc = $("local"), q = seq.quadro;
+        reta = true; $("reta").classList.add("cortina");
+        J.cortina({ dur: C.duracaoTransicao, dir: 1,
+          camadas: [{ el: $("reta"), lado: "novo" }, { el: loc, lado: "velho" }].concat(q ? [{ el: q, lado: "velho" }] : []),
+          fim() { seq.parar(); st.classList.remove("saindo-blocos"); poe("reta", true); $("reta").classList.remove("cortina"); } });
+        return;
+      }
       sair(); sairCenas(); M.transicao(C.transicao, C.duracaoTransicao, entra);
     }
     /* o pico do flare cai exatamente no zero: o "1" é sugado para o ponto de luz nos últimos PICO ms */
@@ -284,7 +314,7 @@ M.tela({
       if (!C.mostrarContagem || ended) return;
       const ms = Math.max(0, alvo - M.agora()), s = Math.ceil(ms / 1000), inicio = primeiroTick;
       primeiroTick = false;
-      $("prog").style.width = (100 * (1 - ms / total)) + "%";
+      $("prog").style.transform = `scaleX(${(1 - ms / total).toFixed(5)})`;
       if (s === 0) { acabou(modo !== "" && modo !== "fim"); return; }
       if (C.contagemFinal > 0 && !reta && !indoReta && ms <= C.contagemFinal * 1000 + J.tempo(C.transicao, C.duracaoTransicao)) irParaReta(inicio);
       if (reta) {
@@ -304,7 +334,7 @@ M.tela({
     poe("normal");
     return {
       iniciar() {
-        if (C.mostrarContagem && alvo <= M.agora()) { acabou(false); $("prog").style.width = "100%"; return; }
+        if (C.mostrarContagem && alvo <= M.agora()) { acabou(false); $("prog").style.transform = "scaleX(1)"; return; }
         tick(); M.cada(.2, tick);
         if (!reta) seq.iniciar();
       }

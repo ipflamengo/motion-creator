@@ -68,10 +68,13 @@
 .jt-fumaca{position:absolute;top:-120px;bottom:-120px;left:-400px;right:-400px;opacity:var(--jt-fum);will-change:transform;
   animation:jt-fum calc(60s/var(--vel)) ease-in-out infinite alternate}
 @keyframes jt-fum{from{transform:translateX(-260px)}to{transform:translateX(260px)}}
-.jt-grao{position:absolute;top:-200px;bottom:-200px;left:-200px;right:-200px;opacity:var(--jt-grao);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
-  animation:jt-grao .7s steps(5) infinite}
-@keyframes jt-grao{0%{transform:translate(0,0)}20%{transform:translate(-60px,40px)}40%{transform:translate(50px,-70px)}60%{transform:translate(-90px,-30px)}80%{transform:translate(70px,80px)}100%{transform:translate(0,0)}}
+/* granulado neutro: ruído cinza em volta do meio-tom, mesclado em "overlay" (clareia e escurece por igual,
+   sem lavar o preto). Troca de posição a cada 1/12 s, em 10 posições fixas (igual em toda exibição e no render).
+   --jt-grao = granulado × 3,2 (0,07 → 0,22: mesma intensidade de textura do grão antigo) */
+.jt-grao{position:absolute;top:-200px;bottom:-200px;left:-200px;right:-200px;opacity:var(--jt-grao);mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2.4 0 0 0 -.7 2.4 0 0 0 -.7 2.4 0 0 0 -.7 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E");
+  animation:jt-grao .8333s steps(1,end) infinite}
+@keyframes jt-grao{0%{transform:translate(0,0)}10%{transform:translate(-61px,37px)}20%{transform:translate(83px,-52px)}30%{transform:translate(-29px,-94px)}40%{transform:translate(47px,71px)}50%{transform:translate(-97px,13px)}60%{transform:translate(19px,103px)}70%{transform:translate(109px,29px)}80%{transform:translate(-73px,-23px)}90%{transform:translate(31px,-111px)}100%{transform:translate(0,0)}}
 .jt-vinheta{background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 55%,rgba(0,0,0,.7) 100%)}
 
 /* --------------- ANIMAÇÕES DO CONVITE (iguais às do projeto original) ---------------
@@ -130,11 +133,21 @@
 .saindo .cena{animation:jt-sai .45s cubic-bezier(.5,0,.75,0) both}
 .saindo .vis,.saindo #vis,.saindo .aspas{opacity:0!important;transition:opacity .45s}
 .vis{position:absolute;z-index:5}
+/* texto corrido: entra linha a linha com leve desfoque, sem deslocar o parágrafo */
+.cena>.x.linhas,.slide.on>.x.linhas{animation:none}
+.x.linhas .pl{display:inline-block;opacity:0}
+.cena>.x.linhas .pl,.slide.on>.x.linhas .pl{animation:jt-linha .6s calc(var(--b,0s) + var(--l,0) * .09s) cubic-bezier(.2,.8,.2,1) both}
+@keyframes jt-linha{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
+/* referência do versículo: aparece com desfoque, sem subir */
+.cena>.r,.slide.on>.r{animation-name:jt-desfoca}
+@keyframes jt-desfoca{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
+.leve .x.linhas .pl{animation-name:jt-pal-leve}
 .dest{color:var(--ambar)}   /* palavras marcadas com *asteriscos* */
 .chip,.selo{display:inline-flex;align-items:center;gap:18px;margin-top:34px;padding:16px 34px;border:3px solid var(--ambar);border-radius:999px;font:600 40px/1 var(--sans);letter-spacing:.04em;color:var(--creme)}
 
 /* ------------------------------ TRANSIÇÕES ------------------------------ */
 #m-trans .jt-pincel{left:0;top:0;width:2600px;height:1080px;opacity:1;transform:translateX(-2700px)}
+#m-trans .jt-faixa{left:0;top:0;width:700px;height:1080px;opacity:0;overflow:visible;transform:translateX(-1000px)}
 #m-trans .jt-flare{top:0;right:0;bottom:0;left:0;overflow:hidden;opacity:1}
 #m-trans .jt-flare>*{position:absolute;left:960px;top:540px;opacity:0;pointer-events:none;will-change:transform,opacity}
 #m-trans .fl-bloom{width:3400px;height:3400px;margin:-1700px 0 0 -1700px;border-radius:50%;mix-blend-mode:screen;

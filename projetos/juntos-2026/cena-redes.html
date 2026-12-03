@@ -71,7 +71,7 @@ M.cena({
     b.append(J.kicker(C.kicker));
     if (C.rede) b.append(el("p", "rede", C.rede));
     b.append(el("h1", "t perfil", C.perfil), J.traco());
-    if (C.texto) b.append(el("p", "x", C.texto));
+    if (C.texto) b.append(M.juntos.texto(C.texto));
     const ex = (Array.isArray(C.extras) ? C.extras : []).filter(e => e && (e.perfil || e.rede)), ln = el("div", "linha");
     if (C.hashtag) ln.append(el("p", "chip", C.hashtag));
     if (ex.length) { const w = el("div", "extras"); ex.forEach(e => { const l = el("p"); if (e.rede && e.perfil) l.append(el("span", "", e.rede)); l.append(e.perfil || e.rede); w.append(l); }); ln.append(w); }

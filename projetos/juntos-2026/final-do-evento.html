@@ -18,8 +18,11 @@
 .slide.on>.traco{animation:jt-pinta .9s .45s cubic-bezier(.6,0,.3,1) both}
 .slide.on>.k{animation:jt-pinta 1s cubic-bezier(.6,0,.3,1) both}
 .slide.on>.t{animation:jt-revela 1s .14s cubic-bezier(.2,.8,.2,1) both}
-/* o slide atual sai primeiro; só depois o próximo entra */
-.slide.sai{animation:jt-sai .5s cubic-bezier(.5,0,.75,0) both}
+.slide.sem-trans{transition:none}
+/* saída em cascata invertida (o último item sai primeiro), mais curta que a entrada; o próximo entra junto */
+.slides .slide.sai{opacity:1}
+.slides .slide.sai>*,.slides .slide.sai>.x.linhas{animation:jt-sai .4s cubic-bezier(.5,0,.75,0) both}
+.slides .slide.sai>:nth-last-child(2){animation-delay:.04s}.slides .slide.sai>:nth-last-child(3){animation-delay:.08s}.slides .slide.sai>:nth-last-child(4){animation-delay:.12s}
 .t{font-size:118px}
 .x{font-size:42px}
 .v{font:500 58px/1.4 var(--sans)}
@@ -89,7 +92,7 @@ M.tela({
       } else {
         const t = el("h1", "t" + (String(s.titulo || "").startsWith("@") ? " perfil" : ""));
         M.linhas(t, s.titulo || "", false); d.append(t, J.traco());
-        if (s.texto) d.append(el("p", "x", s.texto));
+        if (s.texto) d.append(J.texto(s.texto));
       }
       box.append(d); J.caber(d, 640); return d;
     });
@@ -106,10 +109,23 @@ M.tela({
       const n = (i + 1) % nodes.length;
       if (i < 0) { i = n; show(i); return; }
       if (n === i) return;                                  // um slide só: fica parado
+      if (C.transicao === "pincel") return cortina(n);
       nodes[i].classList.add("sai");
       const troca = () => { i = n; show(i); };
-      if (C.transicao === "suave") M.depois(.55, troca);
+      if (C.transicao === "suave") M.depois(.35, troca);          // o próximo entra com o atual ainda saindo
       else M.transicao(C.transicao, C.duracaoTransicao, troca);
+    }
+    /* pincelada como corte: o slide atual fica até a faixa passar; o próximo entra atrás dela,
+       começando quando a faixa chega ao bloco de texto */
+    function cortina(n) {
+      const velho = nodes[i], novo = nodes[n], bx = box.offsetLeft, bw = box.offsetWidth;
+      i = n;
+      novo.classList.remove("sai");
+      J.cortina({ dur: C.duracaoTransicao, dir: "alterna",
+        camadas: [{ el: velho, lado: "velho" }, { el: novo, lado: "novo" }],
+        passos: [[bx, ({ dir }) => { if (dir > 0) entra(); }], [bx + bw, ({ dir }) => { if (dir < 0) entra(); }]],
+        fim() { velho.classList.add("sem-trans"); velho.classList.remove("on"); void velho.offsetWidth; velho.classList.remove("sem-trans"); } });
+      function entra() { novo.classList.add("on"); pts.forEach((p, j) => p.classList.toggle("on", j === n)); }
     }
     const agenda = () => { roda && roda(); roda = pausado ? null : M.cada(Math.max(3, C.segundosPorSlide), prox); };
     /* fim da abertura: o letreiro some no centro e surge (pintado de novo) já no lugar dos slides */

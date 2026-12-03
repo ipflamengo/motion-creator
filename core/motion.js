@@ -252,6 +252,8 @@
       addEventListener("message", function ouve(e) {
         if (e.data && e.data.motion === "iniciar") { removeEventListener("message", ouve); comeca(); }
       });
+      // cena dentro de uma tela: avisa que está pronta (a tela reenvia "iniciar" se já tiver liberado)
+      if (M.embed && parent !== window) parent.postMessage({ motion: "esperando" }, "*");
     };
     const fontes = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     Promise.race([fontes, new Promise(r => setTimeout(r, 1500))]).then(go);
@@ -285,12 +287,18 @@
      SEQUÊNCIA DE CENAS (tela mãe)
      itens: [{ cena: "local" | "arquivo.html", segundos }]
      aoMudar(ehLocal, item): a tela muda o próprio layout
+     cortina(info): opcional; usado quando a transição do tema é "cortina" (ver tema)
      ------------------------------------------------------------------ */
   M.sequencia = function (o) {
     const st = M.$("stage");
     const fr = [0, 1].map(() => { const f = M.el("iframe", "m-cena"); f.title = "cena"; f.setAttribute("allowtransparency", "true"); st.append(f); return f; });
     fr.forEach(f => Object.assign(f.style, { position: "absolute", left: 0, top: 0, width: "1920px", height: "1080px", border: 0, background: "transparent", opacity: 0, zIndex: o.z || 10, transition: "opacity .4s" }));
     let ativo = -1, idx = -1, cancel = null, pausado = false, parado = false, r = 0, atual = o.local || "local";
+    /* cena carregada em espera que já foi liberada pela cortina: manda "iniciar" de novo */
+    addEventListener("message", e => {
+      if (!e.data || e.data.motion !== "esperando") return;
+      fr.forEach(f => { if (f.contentWindow === e.source && f._liberado) try { f.contentWindow.postMessage({ motion: "iniciar" }, "*"); } catch (er) {} });
+    });
     const ehLocal = c => c === (o.local || "local");
     const params = c => {
       const n = c.replace(/\.html$/, "").replace(/^cena-/, "") + ".", gl = Object.keys(achata(M.temaAtual && M.temaAtual.campos)).concat(Object.keys(achata(M.camposCore)));
@@ -305,14 +313,35 @@
       if (c === atual && !primeiro) return;
       const anterior = atual; atual = c;
       const livre = fr[ativo === 0 ? 1 : 0];
-      if (!ehLocal(c)) livre.src = c + params(c);                 // pré-carrega no iframe livre
-      if (!ehLocal(anterior) && ativo >= 0) try { fr[ativo].contentWindow.postMessage({ motion: "sair" }, "*"); } catch (e) {}
+      const emCortina = !primeiro && o.cortina && M.transicoes[o.transicao] && M.transicoes[o.transicao].cortina;
+      if (!ehLocal(c) && livre._pre !== c) { livre._liberado = false; livre.src = c + params(c) + (emCortina ? "&espera=1" : ""); }
+      livre._pre = null;   // pré-carrega no iframe livre
       const troca = () => {
         if (parado) return;
         fr.forEach(f => { if (f !== livre) { f.style.opacity = 0; const ff = f; M.depois(.5, () => { if (ff.style.opacity === "0") ff.removeAttribute("src"); }); } });
         if (!ehLocal(c)) { livre.style.opacity = 1; ativo = fr.indexOf(livre); } else ativo = -1;
         o.aoTrocar && o.aoTrocar(ehLocal(c), c);
       };
+      /* transição "cortina" (a faixa é o corte): o antigo fica na tela até a faixa passar e o novo
+         aparece atrás dela. A tela recebe as camadas e chama fim() quando a faixa termina. */
+      const tr = M.transicoes[o.transicao];
+      if (!primeiro && o.cortina && tr && tr.cortina) {
+        const velho = !ehLocal(anterior) && ativo >= 0 ? fr[ativo] : null, novo = !ehLocal(c) ? livre : null;
+        if (novo) { novo.style.transition = "none"; novo.style.opacity = 1; }
+        o.cortina({
+          de: anterior, para: c, deLocal: ehLocal(anterior), paraLocal: ehLocal(c), velho, novo,
+          iniciar() { if (!novo) return; novo._liberado = true; try { novo.contentWindow.postMessage({ motion: "iniciar" }, "*"); } catch (e) {} },
+          fim() {
+            if (parado) return;
+            fr.forEach(f => { if (f !== novo) { f.style.transition = "none"; f.style.opacity = 0; const ff = f; M.depois(.5, () => { if (ff.style.opacity === "0" && !ff._pre) ff.removeAttribute("src"); }); } });
+            M.depois(.05, () => fr.forEach(f => { f.style.transition = "opacity .4s"; }));
+            ativo = novo ? fr.indexOf(novo) : -1;
+            o.aoTrocar && o.aoTrocar(ehLocal(c), c, true);
+          }
+        });
+        return;
+      }
+      if (!ehLocal(anterior) && ativo >= 0) try { fr[ativo].contentWindow.postMessage({ motion: "sair" }, "*"); } catch (e) {}
       o.aoMudar && o.aoMudar(ehLocal(c), c);
       if (primeiro) troca();
       else M.depois(ehLocal(anterior) ? 0 : .35, () => M.transicao(o.transicao, o.duracao, troca));
@@ -322,7 +351,17 @@
       idx = (idx + 1) % o.itens.length;
       const it = o.itens[idx];
       mostra(it.cena, idx === 0 && r === 0 && ativo === -1 && ehLocal(it.cena));
-      cancel = M.depois(Math.max(2, +it.segundos || 10), proxima);
+      const seg = Math.max(2, +it.segundos || 10);
+      cancel = M.depois(seg, proxima);
+      /* cortina: a próxima cena carrega antes (parada no 1º quadro) para entrar pronta atrás da faixa */
+      const prox = o.itens[(idx + 1) % o.itens.length], tr = M.transicoes[o.transicao];
+      if (o.cortina && tr && tr.cortina && seg >= 5 && prox && !ehLocal(prox.cena) && prox.cena !== it.cena)
+        M.depois(seg - 2.5, () => {
+          if (parado || pausado) return;
+          const livre = fr[ativo === 0 ? 1 : 0];
+          if (livre._pre === prox.cena) return;
+          livre._pre = prox.cena; livre._liberado = false; livre.src = prox.cena + params(prox.cena) + "&espera=1";
+        });
     }
     const api = {
       iniciar() { proxima(); },
@@ -330,6 +369,7 @@
       pausa() { pausado = !pausado; cancel && cancel(); if (!pausado) proxima(); return pausado; },
       parar() { parado = true; cancel && cancel(); fr.forEach(f => { f.style.opacity = 0; M.depois(.5, () => f.removeAttribute("src")); }); atual = o.local || "local"; },
       get local() { return ehLocal(atual); },
+      get quadro() { return ativo >= 0 ? fr[ativo] : null; },
       get pausado() { return pausado; }
     };
     /* controle remoto (saida.html): ações explícitas, para o painel mostrar o estado certo */

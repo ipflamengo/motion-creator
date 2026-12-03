@@ -45,7 +45,7 @@ M.cena({
   montar(C) {
     const b = M.$("cena"), J = M.juntos;
     b.append(J.kicker(C.kicker), M.linhas(M.el("h1", "t"), C.titulo, false), J.traco());
-    if (C.texto) b.append(M.el("p", "x", C.texto));
+    if (C.texto) b.append(M.juntos.texto(C.texto));
     J.caber(b, 900, 230);     // letra menor se o texto não couber (até a altura da contagem no canto)
   }
 });

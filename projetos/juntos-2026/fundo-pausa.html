@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Juntos 2026 — fundo dos momentos sem letra (loop)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../core/motion.css">
+<link rel="stylesheet" href="../../temas/juntos-2026/tema.css">
+<script src="../../core/motion.js"></script>
+<script src="../../temas/juntos-2026/marca.js"></script>
+<script src="../../temas/juntos-2026/letreiro-vetor.js"></script>
+<script src="../../temas/juntos-2026/tema.js"></script>
+<script src="fundo-loop.js"></script>
+<style>
+.fl-veu-centro{position:absolute;top:0;right:0;bottom:0;left:0;
+  background:radial-gradient(ellipse 60% 56% at 50% 50%,rgba(5,8,12,.6) 0%,rgba(5,8,12,0) 100%)}
+#lt{z-index:5;transition:none}
+/* letreiro "respirando": cresce e volta bem devagar, sem sair do lugar */
+.fl-respira{transform-origin:50% 45%;animation:fl-respira calc(10s/var(--vel)) ease-in-out infinite alternate}
+@keyframes fl-respira{from{transform:scale(1)}to{transform:scale(1.025)}}
+</style></head><body>
+<div id="stage">
+  <div class="bloco" id="lt"></div>
+</div>
+<script>
+/* ============================ EDITE AQUI (ou pelo painel) ============================
+   Fundo para os momentos sem letra no Holyrics: o mesmo palco da abertura, com o
+   letreiro JUNTOS 2026 parado no centro. Exportar em MP4 com a mesma duração do loop:
+   node tools/render.mjs projetos/juntos-2026/fundo-pausa.html --duracao 120 --saida exports/juntos-fundo-pausa.mp4 */
+M.tela({
+  id: "fundo-pausa",
+  nome: "Fundo sem letra (loop)",
+  campos: {
+    "Loop": {
+      loop: { tipo: "numero", padrao: 120, rotulo: "Duração do loop (s)", ajuda: "os ciclos das luzes fecham neste tempo; exporte com a mesma duração" },
+      escurecerCentro: { tipo: "numero", padrao: .6, rotulo: "Escurecer atrás do letreiro (0 a 1)" }
+    },
+    "Letreiro": {
+      posLetreiro: { tipo: "texto", padrao: "", rotulo: "Posição do letreiro", ajuda: "x,y,escala (vazio = centro, escala 1,1)" },
+      respirar: { tipo: "bool", padrao: true, rotulo: "Letreiro respirando (cresce e volta devagar)" }
+    }
+  },
+  padroes: { velocidade: .85 },
+/* ================================================================================== */
+  montar(C) {
+    const bg = M.$("stage").querySelector(".bg"), lt = M.$("lt");
+    const LT = M.juntos.letreiro(C);
+    if (C.respirar) LT.classList.add("fl-respira");
+    lt.append(LT);
+    const p = M.pos(C.posLetreiro, [960 - 450 * 1.1, 540 - 300 * 1.1, 1.1]);
+    M.poe(lt, [p[0], p[1], p[2] || 1.1, 1]);
+    fundoLoop.veuCentro(bg, C.escurecerCentro);
+    fundoLoop.fecha(C.loop);
+  }
+});
+</script></body></html>

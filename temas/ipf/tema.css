@@ -41,7 +41,8 @@
 @keyframes ipf-pontos{to{background-position:60px 60px}}
 .bg-luz{top:0;bottom:0;left:-600px;width:520px;background:linear-gradient(90deg,transparent,rgba(1,66,106,.5),transparent);transform:skewX(-20deg);
   animation:ipf-luz calc(16s/var(--vel)) ease-in-out infinite}
-@keyframes ipf-luz{0%{left:-600px}70%,100%{left:2100px}}
+/* mesmo percurso de antes (left -600 → 2100), agora por transform: não recalcula o layout a cada quadro */
+@keyframes ipf-luz{0%{transform:translateX(0) skewX(-20deg)}70%,100%{transform:translateX(2700px) skewX(-20deg)}}
 .bg-marca{right:-150px;bottom:-230px;width:auto;height:1000px;opacity:calc(.06*var(--int,1));animation:ipf-marca calc(14s/var(--vel)) ease-in-out infinite alternate}
 @keyframes ipf-marca{to{transform:translate(-30px,-40px) rotate(-3deg)}}
 .bg-vinheta{background:radial-gradient(ellipse 80% 75% at 50% 50%,transparent 55%,rgba(0,10,18,.55) 100%)}
@@ -101,7 +102,31 @@
 .selo{display:inline-flex;align-items:center;margin-top:36px;padding:16px 32px;background:var(--broto);color:var(--noite);font:700 40px/1 var(--f-corpo);letter-spacing:.02em}
 .vis{position:absolute;z-index:5}
 
+/* ------------------------ ENTRADAS DA MARCA ------------------------
+   Cada tipo de texto entra de um jeito (em vez de tudo subir e aparecer igual):
+   chamada: o quadradinho abre e puxa o texto · título: linhas por máscara (core) ·
+   texto de apoio e citação: desfoque 8 px → 0 · referência e versículo palavra a palavra:
+   do translúcido ao branco, sem deslocar · selo: abre da esquerda · visual: surge e assenta.
+   Só nome/duração: os atrasos escalonados do core (.entra) continuam valendo. */
+.entra>.k,.slide.on>.k{animation-name:ipf-k;animation-duration:.8s}
+.entra>.k:before,.slide.on>.k:before{animation:ipf-k-marca .45s var(--e-entra) both;animation-delay:inherit;transform-origin:0 50%}
+@keyframes ipf-k{from{clip-path:inset(-10% 100% -10% 0);transform:translateX(-14px)}to{clip-path:inset(-10% -2% -10% 0);transform:none}}
+@keyframes ipf-k-marca{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
+.entra>.x,.entra>.v,.slide.on>.x,.slide.on>.v{animation-name:ipf-desfoca;animation-duration:.7s}
+@keyframes ipf-desfoca{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:blur(0)}}
+.entra>.r,.slide.on>.r{animation-name:ipf-tinta;animation-duration:.6s}
+.pal>span{animation-name:ipf-tinta;animation-duration:.5s}
+@keyframes ipf-tinta{from{opacity:.12}to{opacity:1}}
+.entra>.selo{animation-name:ipf-abre;animation-duration:.7s}
+@keyframes ipf-abre{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes ipf-surge{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+
 /* ---------------------------- TRANSIÇÃO ---------------------------- */
+/* faixa como corte (M.ipf.cortina): verde na frente, borda azul atrás; o resto é o conteúdo novo */
+#m-trans .ipf-corte{left:0;top:-40px;height:1160px;width:400px;transform-origin:50% 50%;will-change:transform}
+#m-trans .ipf-corte i{position:absolute;top:0;bottom:0}
+#m-trans .ipf-corte .b{left:0;width:60px;background:var(--azul)}
+#m-trans .ipf-corte .a{left:60px;right:0;background:var(--broto)}
 #m-trans .ipf-faixa-t{top:0;bottom:0;left:-300px;width:2600px;opacity:1;transform:translateX(-140%) skewX(-12deg)}
 #m-trans .ipf-faixa-t.a{background:var(--broto)}
 #m-trans .ipf-faixa-t.b{background:linear-gradient(90deg,var(--noite) calc(100% - 60px),var(--azul) calc(100% - 60px))}

@@ -59,6 +59,23 @@
   }
 
 
+  /** texto corrido (.x) que entra linha a linha com leve desfoque: cada palavra sabe a linha em
+      que caiu (medido depois das fontes e do ajuste de tamanho) e espera a vez da sua linha */
+  function texto(txt) {
+    const p = M.el("p", "x linhas"), ws = String(txt == null ? "" : txt).trim().split(/\s+/).filter(Boolean);
+    ws.forEach((w, i) => { p.append(M.el("span", "pl", w)); if (i < ws.length - 1) p.append(" "); });
+    const mede = () => {
+      const idx = p.parentNode ? [...p.parentNode.children].indexOf(p) : 0;
+      p.style.setProperty("--b", (Math.min(Math.max(idx, 0), 5) * .14).toFixed(2) + "s");   // mesmo atraso do item na cascata
+      let topo = null, l = -1;
+      p.querySelectorAll(".pl").forEach(s => { if (s.offsetTop !== topo) { topo = s.offsetTop; l++; } s.style.setProperty("--l", l); });
+    };
+    // duas voltas: a primeira já roda depois de o parágrafo entrar na tela; a segunda depois do "caber"
+    const pronto = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    pronto.then(() => { mede(); pronto.then(mede); });
+    return p;
+  }
+
   /** palavras de um texto, com *destaque* entre asteriscos: "com *ações de graças*," */
   function palavras(t) {
     let on = false;
@@ -89,6 +106,94 @@
     roda();
     if (document.fonts) document.fonts.ready.then(roda);
     return roda;
+  }
+
+  /* ---------- pincelada como linha de corte ("cortina") ----------
+     A faixa âmbar atravessa a tela e É o corte: à frente dela fica o conteúdo antigo, atrás
+     dela aparece o novo. Cada camada recebe um recorte (clip-path) com a mesma curva e a mesma
+     duração da faixa, então o corte acompanha a faixa quadro a quadro (também na exportação).
+     O fundo de palco e o que não for camada continuam na tela: nada "apaga". */
+  const CURVA = [.6, 0, .2, 1], INCL = 95, MARGEM = 260, LARG = 700, BORRAO = 14;
+  const bz = (a, b, u) => 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u;
+  /** progresso da curva no instante t (0..1) */
+  function progresso(t) {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 32; i++) { const u = (lo + hi) / 2; if (bz(CURVA[0], CURVA[2], u) < t) lo = u; else hi = u; }
+    return bz(CURVA[1], CURVA[3], (lo + hi) / 2);
+  }
+  /** instante (0..1) em que a curva chega ao progresso p */
+  function instanteDe(p) {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 32; i++) { const m = (lo + hi) / 2; if (progresso(m) < p) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  const extremos = dir => dir > 0 ? [-MARGEM, 1920 + MARGEM] : [1920 + MARGEM, -MARGEM];
+  /** ms até a faixa passar pelo x do palco (na altura do meio da tela) */
+  function quando(x, dur, dir) {
+    const [c0, c1] = extremos(dir || 1);
+    return instanteDe(Math.min(1, Math.max(0, (x - c0) / (c1 - c0)))) * (dur || 1.2) * 1000;
+  }
+  /* linha de corte inclinada como a pincelada: passa por c na altura do meio da tela.
+     Um único valor animado (--jt-c, posição da faixa no palco) move a faixa e todos os recortes:
+     tudo sai do mesmo quadro de animação, então faixa e corte nunca se descolam. */
+  let registrado = false;
+  function registra() {
+    if (registrado) return; registrado = true;
+    try { CSS.registerProperty({ name: "--jt-c", syntax: "<number>", inherits: true, initialValue: "0" }); } catch (e) {}
+    try { CSS.registerProperty({ name: "--jt-v", syntax: "<number>", inherits: true, initialValue: "0" }); } catch (e) {}
+  }
+  const em = k => `calc(var(--jt-c) * 1px + ${k.toFixed(1)}px)`;
+  function poligono(lado, dir, ox, oy) {
+    const Y0 = -400, Y1 = 1480, a = dir * INCL * (1 - Y0 / 540) - ox, b = dir * INCL * (1 - Y1 / 540) - ox;
+    const atras = (lado === "novo") === (dir > 0);       // novo fica atrás da faixa
+    const y0 = (Y0 - oy) + "px", y1 = (Y1 - oy) + "px";
+    return atras ? `polygon(${-4000 - ox}px ${y0},${em(a)} ${y0},${em(b)} ${y1},${-4000 - ox}px ${y1})`
+                 : `polygon(${em(a)} ${y0},${6000 - ox}px ${y0},${6000 - ox}px ${y1},${em(b)} ${y1})`;
+  }
+  /** posição do elemento no palco (sem a escala da tela) */
+  function noPalco(el) {
+    const st = M.$("stage"); let x = 0, y = 0, e = el;
+    while (e && e !== st) { x += e.offsetLeft || 0; y += e.offsetTop || 0; e = e.offsetParent; }
+    return [x, y];
+  }
+  let lado = 0;
+  /** cortina({ dur, dir, camadas: [{ el, lado: "velho"|"novo" }], passos: [[x, fn]], fim })
+      passos: fn roda quando a faixa passa pelo x do palco; recebe recorta(el, lado) para trocar
+      uma camada de lado no meio do caminho. dir: 1 = esquerda→direita, -1 = direita→esquerda,
+      "alterna" = troca a cada uso. */
+  function cortina(o) {
+    registra();
+    const st = M.$("stage");
+    let tr = M.$("m-trans"); if (!tr) { tr = M.el("div"); tr.id = "m-trans"; st.append(tr); }
+    const D = (o.dur || 1.2) * 1000, dir = o.dir === "alterna" ? (lado++ % 2 ? -1 : 1) : (o.dir || 1);
+    const [c0, c1] = extremos(dir), curva = `cubic-bezier(${CURVA.join(",")})`;
+    let f = tr.querySelector(".jt-faixa");
+    if (!f) {
+      const h = LARG / 2, k = INCL * (1 + 80 / 1080), lin = (x, w) => `M${h + k + x - w / 2} -40H${h + k + x + w / 2}L${h - k + x + w / 2} 1120H${h - k + x - w / 2}Z`;
+      tr.insertAdjacentHTML("beforeend", `<svg class="jt-faixa" viewBox="0 0 ${LARG} 1080" aria-hidden="true"><filter id="jt-aspero3" x="-10%" y="-2%" width="120%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter>
+<g filter="url(#jt-aspero3)"><path fill="var(--ambar)" d="${lin(0, 120)}"/><path fill="var(--ambar)" opacity=".55" d="${lin(-118, 28)}"/></g></svg>`);
+      f = tr.querySelector(".jt-faixa");
+    }
+    f.style.transform = `translateX(${em(-LARG / 2)})` + (dir < 0 ? " scaleX(-1)" : "");
+    f.style.opacity = 1;
+    const anim = M.anima(st, [{ "--jt-c": c0 }, { "--jt-c": c1 }], { duration: D, easing: curva, fill: "forwards" });
+    /* desfoque de movimento: acompanha a velocidade real da faixa (derivada da curva), pico de BORRAO px
+       no quadro mais rápido; parada, a faixa fica nítida */
+    const vel = [];
+    for (let i = 0; i <= 20; i++) { const t = i / 20, h = .01; vel.push((progresso(Math.min(1, t + h)) - progresso(Math.max(0, t - h))) / (Math.min(1, t + h) - Math.max(0, t - h))); }
+    const vmax = Math.max.apply(null, vel);
+    const borrao = M.anima(st, vel.map((v, i) => ({ "--jt-v": +(BORRAO * v / vmax).toFixed(2), offset: i / 20 })), { duration: D, easing: "linear", fill: "forwards" });
+    f.style.filter = "blur(calc(var(--jt-v) * 1px))";
+    const usados = new Set();
+    const recorta = (el, ld) => { if (!el) return; const [ox, oy] = noPalco(el); el.style.clipPath = poligono(ld, dir, ox, oy); usados.add(el); };
+    (o.camadas || []).forEach(k => recorta(k.el, k.lado));
+    (o.passos || []).forEach(([x, fn]) => M.depois(quando(x, D / 1000, dir) / 1000, () => fn({ recorta, dir })));
+    M.depois(D / 1000, () => {
+      o.fim && o.fim(dir);
+      usados.forEach(el => { el.style.clipPath = ""; });
+      f.style.opacity = 0; anim.cancel(); borrao.cancel();
+    });
+    return dir;
   }
 
   /* ---------- transições ---------- */
@@ -143,7 +248,7 @@
   /** tempo (ms) até a tela ficar coberta, para quem precisa se antecipar à troca */
   function tempo(tipo, dur, pico) {
     const D = (dur || 1.2) * 1000;
-    return tipo === "pincel" ? D * 1.15 / 2 : tipo === "luz" ? Math.max(D, 1000) * 1.15 / 2 : tipo === "final" ? (pico != null ? pico : D * .42) : tipo === "corte" ? D / 2 : 0;
+    return tipo === "pincel" ? quando(960, D / 1000, 1) : tipo === "luz" ? Math.max(D, 1000) * 1.15 / 2 : tipo === "final" ? (pico != null ? pico : D * .42) : tipo === "corte" ? D / 2 : 0;
   }
   let vez = 0;
 
@@ -172,6 +277,7 @@
         luzes: { tipo: "bool", padrao: true, rotulo: "Coluna de refletores na lateral" },
         fumaca: { tipo: "numero", padrao: .25, rotulo: "Névoa (0 a 1)" },
         grao: { tipo: "numero", padrao: .07, rotulo: "Granulado de filme (0 a 1)" },
+        graoLive: { tipo: "numero", padrao: 0, rotulo: "Granulado na live / OBS (0 a 1)", ajuda: "grão no quadro todo pesa no bitrate da transmissão; 0 = desliga só na live" },
         vinheta: { tipo: "bool", padrao: true, rotulo: "Vinheta escura nas bordas" }
       },
       "Cores": {
@@ -191,8 +297,9 @@
     },
     fundo(C, bg) {
       if (C.leve) C = Object.assign({}, C, { fumaca: 0, grao: 0, bokeh: Math.min(C.bokeh, 12), feixes: Math.min(C.feixes, 2) });
+      if (M.canal === "live") C = Object.assign({}, C, { grao: +C.graoLive || 0 });   // live: grão próprio (bitrate)
       const st = M.$("stage");
-      [["--jt-op", C.opacidade], ["--jt-blur", C.desfoque + "px"], ["--jt-pos", C.posicao], ["--jt-veu", C.veu], ["--jt-brilho", C.brilho], ["--jt-fum", C.fumaca], ["--jt-grao", C.grao]]
+      [["--jt-op", C.opacidade], ["--jt-blur", C.desfoque + "px"], ["--jt-pos", C.posicao], ["--jt-veu", C.veu], ["--jt-brilho", C.brilho], ["--jt-fum", C.fumaca], ["--jt-grao", Math.min(1, C.grao * 3.2)]]
         .forEach(([k, v]) => st.style.setProperty(k, v));
       bg.innerHTML = "";
       bg.append(M.el("div", "jt-base"));
@@ -240,12 +347,12 @@
     },
     marcaMini(C) { const l = letreiro(C); l.classList.add("mini", "so-sozinho"); return l; },
     transicoes: {
-      /** pincelada âmbar que atravessa a tela (alterna o lado a cada troca) */
+      /** pincelada âmbar que cobre a tela (quem não passa camadas); as telas do Juntos usam a cortina */
       pincel(o, dur, meio) {
         let pin = o.querySelector(".jt-pincel");
         if (!pin) {
           o.insertAdjacentHTML("beforeend", `<svg class="jt-pincel" viewBox="0 0 2600 1080" aria-hidden="true"><filter id="jt-aspero2" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter>
-<g filter="url(#jt-aspero2)"><path fill="var(--fundo)" d="M-40 -40H2470L2280 1120H-40Z"/><path fill="var(--ambar)" d="M2470 -40H2590L2400 1120H2280Z"/><path fill="var(--ambar)" opacity=".55" d="M2380 -40H2408L2218 1120H2190Z"/></g></svg>`);
+<g filter="url(#jt-aspero2)"><path fill="var(--fundo)" d="M150 -40H2470L2280 1120H-40Z"/><path fill="var(--ambar)" d="M30 -40H150L-40 1120H-160Z"/><path fill="var(--ambar)" d="M2470 -40H2590L2400 1120H2280Z"/><path fill="var(--ambar)" opacity=".55" d="M2380 -40H2408L2218 1120H2190Z"/></g></svg>`);
           pin = o.querySelector(".jt-pincel");
         }
         const d = (dur || 1.2) * 1150;
@@ -267,5 +374,6 @@
     flare(o, dur * 1000, meio, true, pico);
   }
 
-  M.juntos = { letreiro, traco, kicker, repinta, palavras, caber, tempo, flareFinal, filtros };
+  M.transicoes.pincel.cortina = true;   // M.sequencia passa as camadas para a tela fazer a cortina
+  M.juntos = { letreiro, traco, kicker, repinta, palavras, caber, tempo, flareFinal, filtros, cortina, quando, texto };
 })();
